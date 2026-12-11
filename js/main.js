@@ -986,3 +986,301 @@ function initLalConsulting(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initLalConsulting);
 else initLalConsulting();
 })();
+
+/* ============================================================
+   LAL FEED  -  label-driven card grid (Products / Projects / any page)
+   ------------------------------------------------------------
+   One line on any page or post (HTML view):
+
+     <script>LALFeed('#product')</script>
+     <script>LALFeed('#project')</script>
+
+   It renders right where the script tag sits, pulls EVERY post that
+   carries that label from the blog's own JSON feed, and shows them as
+   cards (kicker + title). Cards load 20 at a time (4 x 5) as you scroll.
+
+   Optional second argument:
+     LALFeed('#project', {
+       search:   true,            // show a search box (default true)
+       pageSize: 20,              // cards per batch (default 20)
+       limit:    4,               // show only the newest N, no lazy load
+       more:     '/p/projects.html', // adds an "All ... ->" link (use with limit)
+       kicker:   'Project | مشروع',  // small label above each title
+       newTab:   false,           // open cards in a new tab
+       target:   '#some-id'       // render there instead of at the script tag
+     });
+
+   Or declaratively, anywhere:
+     <div data-lal-feed="#project" data-limit="4" data-more="/p/projects.html"></div>
+
+   Layout rule (same as the old block): 1 item = full width,
+   2 items = two centered columns, 3+ = auto-fill grid.
+   ============================================================ */
+(function(){
+  var KINDS = {
+    '#project': 'Project | مشروع',
+    '#product': 'Product | منتج'
+  };
+  var TXT = {
+    search: 'Search | بحث',
+    empty:  'Nothing here yet | لا يوجد محتوى بعد',
+    none:   'No matches | لا توجد نتائج',
+    fail:   'Could not load. Tap to retry | تعذر التحميل، اضغط للمحاولة',
+    all:    'View all | عرض الكل'
+  };
+  var CACHE_MS = 5 * 60 * 1000;
+  var uid = 0;
+
+  function norm(s){
+    return String(s || '').toLowerCase().normalize('NFD')
+      .replace(/[\u064B-\u065F\u0670]/g, '')   // Arabic diacritics
+      .replace(/[\u0300-\u036F]/g, '');        // Latin diacritics
+  }
+
+  /* ---- data: every post with the label, newest first ---- */
+  function feedUrl(label, start){
+    return location.origin + '/feeds/posts/summary' +
+      (label ? '/-/' + encodeURIComponent(label) : '') +
+      '?alt=json&max-results=150&start-index=' + start;
+  }
+
+  function toItem(en){
+    var link = (en.link || []).filter(function(l){ return l.rel === 'alternate'; })[0];
+    if(!link || !en.title || !en.title.$t) return null;
+    var thumb = (en.media$thumbnail && en.media$thumbnail.url) ?
+      en.media$thumbnail.url.replace(/\/s\d+(-c)?\//, '/w640-h400-c/') : '';
+    return { title: en.title.$t, url: link.href, thumb: thumb };
+  }
+
+  function loadAll(label){
+    var key = 'lalfeed:' + label;
+    try {
+      var c = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if(c && Date.now() - c.t < CACHE_MS) return Promise.resolve(c.items);
+    } catch(e){}
+
+    var raw = [];
+    function step(start){
+      return fetch(feedUrl(label, start)).then(function(r){
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function(d){
+        var f = d.feed || {}, e = f.entry || [];
+        raw = raw.concat(e);
+        var total = +((f['openSearch$totalResults'] || {}).$t || 0);
+        if(e.length && raw.length < total) return step(start + e.length);
+        return raw;
+      });
+    }
+    return step(1).then(function(entries){
+      var items = entries.map(toItem).filter(Boolean);
+      try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), items: items })); } catch(e){}
+      return items;
+    });
+  }
+
+  /* ---- view ---- */
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text != null) n.textContent = text;
+    return n;
+  }
+
+  function titleNode(title){
+    /* "English | Arabic" -> two stacked lines, each with its own direction */
+    var h = el('h3', 'lal-feed-title');
+    title.split(/\s*\|\s*/).forEach(function(part){
+      if(!part) return;
+      var s = el('span', 'lal-feed-line', part);
+      s.setAttribute('dir', 'auto');
+      h.appendChild(s);
+    });
+    return h;
+  }
+
+  function card(item, kicker, newTab){
+    var a = el('a', 'lal-feed-card');
+    a.href = item.url;
+    if(newTab){ a.target = '_blank'; a.rel = 'noopener'; }
+
+    var media = el('div', 'lal-feed-media');
+    if(item.thumb){
+      var img = el('img');
+      img.src = item.thumb; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      media.appendChild(img);
+    } else {
+      var ph = el('div', 'lal-feed-ph');
+      ph.innerHTML = 'LAL<span>.</span>';
+      media.appendChild(ph);
+    }
+    a.appendChild(media);
+
+    var info = el('div', 'lal-feed-info');
+    if(kicker) info.appendChild(el('span', 'lal-feed-kicker', kicker));
+    info.appendChild(titleNode(item.title));
+    a.appendChild(info);
+    return a;
+  }
+
+  function spinner(){
+    var s = el('div', 'load-spinner lal-feed-spinner');
+    s.setAttribute('role', 'status');
+    s.setAttribute('aria-label', 'Loading');
+    s.innerHTML = '<span class="load-spinner-dot"></span><span class="load-spinner-dot"></span><span class="load-spinner-dot"></span>';
+    return s;
+  }
+
+  function mount(root, label, o){
+    root.classList.add('lal-feed');
+    root.innerHTML = '';
+
+    var kicker = o.kicker != null ? o.kicker : (KINDS[label.toLowerCase()] || label.replace(/^#/, ''));
+    var input = null;
+    if(o.search && !o.limit){
+      var bar = el('div', 'lal-feed-search');
+      input = el('input');
+      input.type = 'search';
+      input.placeholder = TXT.search;
+      input.setAttribute('aria-label', TXT.search);
+      input.autocomplete = 'off';
+      bar.appendChild(input);
+      root.appendChild(bar);
+    }
+    var grid = el('div', 'lal-feed-grid');
+    root.appendChild(grid);
+    var foot = el('div', 'lal-feed-foot');
+    root.appendChild(foot);
+
+    var all = [], view = [], shown = 0, observer = null, busy = false;
+
+    function setLayout(n){
+      grid.classList.remove('count-1', 'count-2', 'count-3-plus');
+      grid.classList.add(n === 1 ? 'count-1' : n === 2 ? 'count-2' : 'count-3-plus');
+    }
+
+    function note(msg){
+      grid.innerHTML = '';
+      grid.appendChild(el('div', 'lal-feed-note', msg));
+    }
+
+    function more(){
+      if(busy || shown >= view.length) return;
+      busy = true;
+      var sp = spinner();
+      grid.appendChild(sp);
+      /* short beat so the spinner is actually seen on fast connections */
+      setTimeout(function(){
+        sp.remove();
+        var batch = view.slice(shown, shown + o.pageSize);
+        var frag = document.createDocumentFragment();
+        batch.forEach(function(it, i){
+          var c = card(it, kicker, o.newTab);
+          c.style.setProperty('--d', (i * 45) + 'ms');
+          frag.appendChild(c);
+        });
+        grid.appendChild(frag);
+        shown += batch.length;
+        requestAnimationFrame(function(){
+          grid.querySelectorAll('.lal-feed-card:not(.in)').forEach(function(c){ c.classList.add('in'); });
+        });
+        busy = false;
+        if(shown >= view.length && observer){ observer.disconnect(); observer = null; }
+        else if(!observer) watch();
+      }, 350);
+    }
+
+    function watch(){
+      if(!('IntersectionObserver' in window)){ while(shown < view.length) more(); return; }
+      observer = new IntersectionObserver(function(es){
+        if(es[0].isIntersecting) more();
+      }, { rootMargin: '500px 0px' });
+      observer.observe(foot);
+    }
+
+    function show(list){
+      if(observer){ observer.disconnect(); observer = null; }
+      view = list; shown = 0; busy = false;
+      grid.innerHTML = '';
+      if(!view.length){ setLayout(3); note(all.length ? TXT.none : TXT.empty); return; }
+      setLayout(view.length);
+      more();
+    }
+
+    function start(){
+      grid.innerHTML = '';
+      setLayout(3);
+      grid.appendChild(spinner());
+      loadAll(label).then(function(items){
+        all = o.limit ? items.slice(0, o.limit) : items;
+        show(all);
+        if(o.more && o.limit){
+          var a = el('a', 'lal-feed-more', TXT.all);
+          a.href = o.more;
+          foot.appendChild(a);
+        }
+      }).catch(function(e){
+        if(window.console) console.warn('LALFeed:', e);
+        grid.innerHTML = '';
+        var b = el('button', 'lal-feed-note lal-feed-retry', TXT.fail);
+        b.type = 'button';
+        b.addEventListener('click', start);
+        grid.appendChild(b);
+      });
+    }
+
+    if(input){
+      var t = null;
+      input.addEventListener('input', function(){
+        clearTimeout(t);
+        t = setTimeout(function(){
+          var q = norm(input.value.trim());
+          show(q ? all.filter(function(it){ return norm(it.title).indexOf(q) !== -1; }) : all);
+        }, 150);
+      });
+    }
+    start();
+  }
+
+  function LALFeed(label, opts){
+    if(!label) return;
+    var o = opts || {};
+    var cfg = {
+      search:   o.search !== false,
+      pageSize: o.pageSize > 0 ? o.pageSize : 20,
+      limit:    o.limit > 0 ? o.limit : 0,
+      more:     o.more || '',
+      kicker:   o.kicker,
+      newTab:   !!o.newTab
+    };
+    var root = null;
+    if(o.target) root = typeof o.target === 'string' ? document.querySelector(o.target) : o.target;
+    if(!root){
+      root = document.createElement('div');
+      var s = document.currentScript;
+      if(s && s.parentNode) s.parentNode.insertBefore(root, s.nextSibling);
+      else document.body.appendChild(root);
+    }
+    root.id = root.id || ('lal-feed-' + (++uid));
+    mount(root, label, cfg);
+    return root;
+  }
+  window.LALFeed = LALFeed;
+
+  /* declarative form: <div data-lal-feed="#project" data-limit="4"> */
+  function auto(){
+    document.querySelectorAll('[data-lal-feed]:not(.lal-feed)').forEach(function(n){
+      LALFeed(n.getAttribute('data-lal-feed'), {
+        target: n,
+        limit: +n.getAttribute('data-limit') || 0,
+        pageSize: +n.getAttribute('data-page-size') || 0,
+        more: n.getAttribute('data-more') || '',
+        kicker: n.hasAttribute('data-kicker') ? n.getAttribute('data-kicker') : undefined,
+        search: n.getAttribute('data-search') !== 'false',
+        newTab: n.getAttribute('data-new-tab') === 'true'
+      });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto);
+  else auto();
+})();

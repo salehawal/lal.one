@@ -1017,3 +1017,85 @@ body.feed-view:not(.search-view):not(.label-view):not(.archive-view) .featured-p
     padding:1rem 0.5rem;
   }
 }
+
+/* ============================================================
+   LAL FEED  -  card grid used by LALFeed('#product') / LALFeed('#project')
+   Same structure as the old product-block (thumb + kicker + title),
+   restyled with the site's own tokens (blue #2563eb, Cairo, .card look).
+   ============================================================ */
+.lal-feed{width:100%;margin:0 auto;padding:.5rem 0 1.5rem;font-family:'Cairo',system-ui,sans-serif}
+
+.lal-feed-search{max-width:420px;margin:0 auto 1.6rem}
+.lal-feed-search input{
+  width:100%;padding:.8rem 1.1rem;font:inherit;font-size:.95rem;color:#0f172a;
+  background:#fff;border:1px solid #dbe4f5;border-radius:999px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.lal-feed-search input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+
+/* count-based layout: 1 = full row, 2 = two centered, 3+ = auto-fill */
+.lal-feed-grid{display:grid;gap:1.4rem;width:100%}
+.lal-feed-grid.count-1{grid-template-columns:1fr}
+.lal-feed-grid.count-2{grid-template-columns:repeat(2,minmax(250px,420px));justify-content:center}
+.lal-feed-grid.count-3-plus{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+@media (max-width:640px){
+  .lal-feed-grid.count-2{grid-template-columns:1fr}
+  .lal-feed-grid.count-3-plus{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+}
+@media (max-width:420px){
+  .lal-feed-grid.count-3-plus{grid-template-columns:1fr}
+}
+
+.lal-feed-card{
+  display:flex;flex-direction:column;overflow:hidden;
+  background:#fff;border:1px solid #e8edf6;border-radius:1.15rem;
+  box-shadow:0 1px 2px rgba(15,23,42,.04);color:inherit;text-decoration:none;
+  opacity:0;transform:translateY(18px);
+  transition:opacity .6s cubic-bezier(.22,1,.36,1) var(--d,0ms),
+             transform .6s cubic-bezier(.22,1,.36,1) var(--d,0ms),
+             box-shadow .3s,border-color .3s;
+}
+.lal-feed-card.in{opacity:1;transform:none}
+.lal-feed-card.in:hover{
+  transform:translateY(-4px);border-color:#c7d6f5;
+  box-shadow:0 18px 36px -20px rgba(37,99,235,.28),0 0 0 1px rgba(37,99,235,.08);
+  transition-delay:0ms;
+}
+.lal-feed-media{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,#eef2ff,#f8fafc)}
+.lal-feed-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.lal-feed-card:hover .lal-feed-media img{transform:scale(1.05)}
+.lal-feed-ph{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:1.7rem;letter-spacing:.05em;color:#c3cfe6;
+}
+.lal-feed-ph span{color:#2563eb}
+
+.lal-feed-info{display:flex;flex-direction:column;gap:.5rem;padding:1rem 1.1rem 1.2rem;flex-grow:1}
+.lal-feed-kicker{
+  align-self:flex-start;font-size:.72rem;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:#2563eb;background:#eef2ff;
+  padding:.22rem .7rem;border-radius:999px;
+}
+.lal-feed-title{margin:0;font-size:1rem;font-weight:600;line-height:1.5;color:#0f172a}
+.lal-feed-line{display:block;unicode-bidi:plaintext}
+.lal-feed-line + .lal-feed-line{margin-top:.15rem;font-size:.92rem;font-weight:500;color:#475569}
+
+.lal-feed-spinner{padding:1.4rem 0}
+.lal-feed-foot{min-height:1px;text-align:center}
+.lal-feed-more{
+  display:inline-block;margin-top:1.6rem;padding:.75rem 1.8rem;border-radius:999px;
+  background:#2563eb;color:#fff;font-weight:600;font-size:.95rem;text-decoration:none;
+  transition:background .2s,transform .2s;
+}
+.lal-feed-more:hover{background:#1d4ed8;transform:translateY(-2px)}
+
+.lal-feed-note{
+  grid-column:1/-1;text-align:center;padding:2.5rem 1rem;color:#64748b;font-size:.95rem;
+  background:none;border:0;font-family:inherit;
+}
+button.lal-feed-retry{cursor:pointer;color:#2563eb;text-decoration:underline}
+
+@media (prefers-reduced-motion:reduce){
+  .lal-feed-card{opacity:1;transform:none;transition:none}
+  .lal-feed-media img{transition:none}
+}
