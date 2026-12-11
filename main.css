@@ -417,14 +417,14 @@ svg:not(:root).touch-icon{overflow:visible}
 .hamburger-section,.blog-name,.top-nav{display:none !important}
 /* The PageList section in the header is layout-transparent; only its ul shows */
 #page_list_top,#page_list_top .widget{display:contents}
-.nav-menu{display:flex;align-items:center;gap:2.5rem;list-style:none;margin:0;padding:0}
-.nav-menu li{margin:0}
+.nav-menu{display:flex;align-items:center;gap:clamp(.8rem,1.5vw,1.9rem);list-style:none;margin:0;padding:0;flex-wrap:nowrap}
+.nav-menu li{margin:0;flex:0 0 auto}
 /* Site logo in the menu bar, left of the nav links (same on every page) */
 .header-logo{display:flex;align-items:center;flex:0 0 auto}
 .header-logo img{height:41px;width:auto;display:block}
 .nav-link{
-  position:relative;color:#2563eb;font-weight:500;font-size:.95rem;
-  text-decoration:none;padding:.35rem 0;transition:color .3s;
+  position:relative;color:#2563eb;font-weight:500;font-size:.92rem;
+  text-decoration:none;padding:.35rem 0;transition:color .3s;white-space:nowrap;
   /* inline-block makes the underline span ALL the text (incl. Arabic in mixed
      bidi links like "Products | منتجات") in every browser */
   display:inline-block;
@@ -455,7 +455,8 @@ body.menu-open .nav-toggle span:nth-child(3){transform:translateY(-7px) rotate(-
   position:fixed;inset:0;z-index:40;
   background:rgba(255,255,255,.96);
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.35rem;
+  padding:4.8rem 1.5rem 2rem;overflow-y:auto;
   opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;
 }
 body.menu-open .mobile-menu{opacity:1;visibility:visible}
@@ -563,6 +564,10 @@ body.item-view .featured-post{display:none !important}
 body.feed-view:not(.search-view):not(.label-view):not(.archive-view) .featured-post{
   display:block;margin-bottom:20px;
 }
+/* The homepage now renders its featured post inside the Recent Posts feed
+   (as the first item), so the standalone FeaturedPost widget is hidden there
+   to avoid the same post appearing twice. */
+body.home-view .featured-post{display:none !important}
 .feed-view .featured-post .post-wrapper.hero{
   position:relative;width:100%;margin:0;border-radius:1.15rem;overflow:hidden;
   background-color:#0f172a;height:auto !important;
@@ -602,8 +607,10 @@ body.feed-view:not(.search-view):not(.label-view):not(.archive-view) .featured-p
 .feed-view .featured-post .byline a{color:#fff}
 .feed-view .featured-post .post-footer{display:none}
 
-/* The Blog widget section renders as the grid itself; widget wrappers flatten */
-.feed-view #page_body{display:grid;grid-template-columns:repeat(4,1fr);gap:1.7rem}
+/* The Blog widget section renders as the grid itself; widget wrappers flatten.
+   Scoped away from .home-view: the homepage Blog widget holds full-width
+   sections, and that 4-column grid was squeezing them side by side. */
+.feed-view:not(.home-view) #page_body{display:grid;grid-template-columns:repeat(4,1fr);gap:1.7rem}
 #page_body .widget,#page_body .widget-wrap,#page_body .widget-content{display:contents}
 /* Featured block and posts grid share the same width and stay centered together:
    the stock theme pins .main-container and .main to a fixed narrower width and
@@ -896,6 +903,16 @@ body.feed-view:not(.search-view):not(.label-view):not(.archive-view) .featured-p
 }
 
 /* ============ Responsive ============ */
+/* The bilingual menu needs more room than the old 820px breakpoint allowed:
+   below this width the links were forced to wrap/overlap inside the fixed
+   header. Switch to the drawer before that happens and keep every label on
+   one line. */
+@media (max-width:1100px){
+  .centered-top{justify-content:center;gap:1rem}
+  .nav-menu{display:none}
+  .nav-toggle{display:flex}
+  .centered-top .search{display:none}
+}
 @media (max-width:1080px){
   .feed-view #page_body{grid-template-columns:repeat(3,1fr)}
 }
@@ -1145,8 +1162,20 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
   font-size:1.05rem;font-weight:600;text-decoration:none;
   transition:background .25s,color .25s,transform .25s;
 }
-.btn-ghost:hover{background:#2563eb;color:#fff;transform:translateY(-2px)}
+.btn-ghost:visited{color:#2563eb;border-color:#2563eb}
+.btn-ghost:active{color:#2563eb}
+.btn-ghost:hover,.btn-ghost:hover:visited{background:#2563eb;color:#fff;transform:translateY(-2px)}
+.btn-ghost:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:3px}
 .btn-ghost .ar,.btn-book .ar{font-weight:500;opacity:.9}
+/* The template's visited-link colour is the old theme's yellow-green
+   (#8abc0d). Left unset, "See our work" (and the other LAL buttons/links)
+   turn yellow on white after a first visit, which is unreadable. Keep every
+   state of these CTAs in the site palette. */
+.btn-book:visited,.btn-book:focus{color:#fff}
+.lal-feed-more:visited,.lal-feed-more:focus{color:#fff}
+.home-book-note a:visited,.home-book-lead a:visited,
+.post-filter-message a:visited,.lal-posts-fallback a:visited{color:#2563eb}
+.lal-footer a:visited{color:#eef2fb}
 
 .lal-do{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem;
@@ -1207,3 +1236,106 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
   .lal-do{margin-top:2.4rem}
   .home-sec{padding-top:2.6rem}
 }
+
+/* ---------- home feed rows (posts / projects / products) ----------
+   Every home feed is a single horizontal row of cards on desktop/laptop,
+   stepping down to 2 then 1 column on smaller screens. */
+.home-sec .lal-feed-grid.count-3-plus{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem}
+@media (max-width:1080px){
+  .home-sec .lal-feed-grid.count-3-plus{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:820px){
+  .home-sec .lal-feed-grid.count-3-plus{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .home-sec .lal-feed-grid.count-3-plus{grid-template-columns:1fr}
+}
+/* Projects and Products currently hold a single post each. Show those as a
+   full-width horizontal block (image beside the copy) instead of one very
+   tall full-width card. */
+.home-sec .lal-feed-grid.count-1{max-width:1000px;margin:0 auto}
+.home-sec .lal-feed-grid.count-1 .lal-feed-card{flex-direction:row;align-items:stretch}
+.home-sec .lal-feed-grid.count-1 .lal-feed-media{flex:0 0 44%;aspect-ratio:auto;min-height:280px}
+.home-sec .lal-feed-grid.count-1 .lal-feed-info{justify-content:center;padding:1.7rem 1.9rem}
+.home-sec .lal-feed-grid.count-1 .lal-feed-title{font-size:1.28rem;line-height:1.4}
+@media (max-width:700px){
+  .home-sec .lal-feed-grid.count-1 .lal-feed-card{flex-direction:column}
+  .home-sec .lal-feed-grid.count-1 .lal-feed-media{flex:none;aspect-ratio:16/10;min-height:0}
+  .home-sec .lal-feed-grid.count-1 .lal-feed-info{padding:1rem 1.1rem 1.2rem}
+  .home-sec .lal-feed-grid.count-1 .lal-feed-title{font-size:1rem}
+}
+
+/* ---------- featured post card (first item of the home posts feed) ---------- */
+.lal-feed-featured-slot{width:100%}
+.lal-feed-featured{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  align-items:stretch;overflow:hidden;margin:0 0 1.7rem;
+  background:#fff;border:1px solid #e8edf6;border-radius:1.15rem;
+  text-decoration:none;color:inherit;
+  box-shadow:0 18px 44px -30px rgba(15,23,42,.35);
+  transition:transform .5s cubic-bezier(.22,1,.36,1),box-shadow .5s,border-color .5s;
+}
+.lal-feed-featured:hover{
+  transform:translateY(-4px);border-color:#c7d6f5;
+  box-shadow:0 24px 48px -26px rgba(37,99,235,.32);
+}
+.lal-feed-featured-media{
+  position:relative;min-height:280px;overflow:hidden;
+  background:linear-gradient(135deg,#eef2ff,#f8fafc);
+}
+.lal-feed-featured-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.lal-feed-featured:hover .lal-feed-featured-media img{transform:scale(1.04)}
+.lal-feed-featured-media .lal-feed-ph{position:absolute;inset:0}
+.lal-feed-featured-info{
+  display:flex;flex-direction:column;justify-content:center;gap:.8rem;
+  padding:clamp(1.3rem,2.6vw,2.2rem);text-align:start;
+}
+.lal-feed-featured-title{
+  margin:0;font-family:'Cairo',sans-serif;font-size:clamp(1.2rem,2.3vw,1.7rem);
+  font-weight:700;line-height:1.32;color:#0f172a;
+}
+.lal-feed-featured-title .lal-feed-line + .lal-feed-line{margin-top:.3rem;font-size:.72em;font-weight:600;color:#475569}
+.lal-feed-featured-date{font-size:.82rem;font-weight:600;color:#64748b}
+@media (max-width:820px){
+  .lal-feed-featured{grid-template-columns:1fr}
+  .lal-feed-featured-media{min-height:0;aspect-ratio:16/9}
+  .lal-feed-featured-info{padding:1.2rem}
+}
+
+/* ---------- 5-card carousel (home) ----------
+   Reuses the theme's .lal-consulting-* slider chrome (arrows + dots) with
+   the LAL .lal-do-card / .lal-role content inside each slide. */
+.lal-hero .lal-consulting-section{max-width:980px;margin:2.8rem auto 0}
+.lal-hero .lal-consulting-slider{min-height:0}
+.lal-hero .lal-consulting-slide{padding:8px 58px 66px;min-height:0}
+.lal-hero .lal-consulting-slide .lal-do-card,
+.lal-hero .lal-consulting-slide .lal-role{
+  width:100%;max-width:760px;margin:0 auto;text-align:start;
+  background:rgba(255,255,255,.92);
+}
+.lal-hero .lal-consulting-slide .lal-role{text-align:center}
+.lal-hero .lal-consulting-btn{color:#2563eb;opacity:.75}
+.lal-hero .lal-consulting-btn:hover{color:#1d4ed8;opacity:1}
+.lal-hero .lal-consulting-dot::after{background:rgba(37,99,235,.25)}
+.lal-hero .lal-consulting-dot.is-active::after{background:#2563eb}
+@media (max-width:700px){
+  .lal-hero .lal-consulting-section{margin-top:2rem}
+  .lal-hero .lal-consulting-slide{padding:2px 34px 60px}
+  .lal-hero .lal-consulting-btn{width:34px;font-size:34px;line-height:44px}
+  .lal-hero .lal-consulting-dots{bottom:16px}
+  .lal-hero .lal-consulting-slide .lal-do-card{padding:1.15rem 1.05rem 1.25rem}
+}
+
+/* ---------- /p/posts.html fallback ----------
+   That URL has no Blogger page behind it, so Blogger serves a 404 template.
+   main.js detects it and mounts the all-posts feed there instead of the
+   error message. */
+.lal-posts-page .status-msg-body,.lal-posts-page .lal-posts-error .blog-posts{display:none !important}
+.lal-posts-fallback{width:100%;margin:0 auto}
+.lal-posts-page .section-head{text-align:center;margin:0 0 2rem}
+.lal-posts-page .section-head h2{
+  font-family:'Cairo',sans-serif;font-size:clamp(1.5rem,3vw,2.15rem);font-weight:800;
+  line-height:1.25;color:#0f172a;background:none;-webkit-text-fill-color:currentColor;
+}
+.lal-posts-page .section-head h2 .ar{display:block;margin-top:.15rem;font-size:.62em;font-weight:600;color:#2563eb}
+.lal-posts-fallback .lal-feed{padding-top:0}
