@@ -343,12 +343,15 @@ svg:not(:root).touch-icon{overflow:visible}
   max-width:1240px;margin:0 auto;position:relative;
   padding:1.05rem 1.5rem;
   display:flex;align-items:center;justify-content:center;gap:1.5rem;
+  /* the theme allows the row to wrap; keep the search on the same line as the menu on every page */
+  flex-wrap:nowrap;
 }
 /* Header search (BlogSearch1 in search_top): transparent boxed field, inline
    with the menu so the whole block (menu + search) centers together */
 .centered-top .search{
   display:block;position:static;
   width:auto;margin:0;height:auto;
+  flex:0 0 auto;
 }
 .centered-top .search .search-expand{display:none}
 .centered-top .search .section{
