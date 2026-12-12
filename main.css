@@ -1228,9 +1228,6 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
 .home-sec h2 .ar{display:block;margin-top:.15rem;font-size:.62em;font-weight:600;color:#2563eb}
 .home-book{max-width:980px}
 .home-book-lead{max-width:640px;margin:0 auto 1.6rem;text-align:center;color:#475569;line-height:1.8}
-.home-book-note{text-align:center;margin:1.2rem 0 0;font-size:.92rem}
-.home-book-note a{color:#2563eb;text-decoration:none;font-weight:600}
-.home-book-note a:hover{text-decoration:underline}
 #gmeet-booking-widget{min-height:120px}
 
 @media (max-width:640px){
@@ -1252,6 +1249,21 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
 }
 @media (max-width:520px){
   .home-sec .lal-feed-grid.count-3-plus{grid-template-columns:1fr}
+}
+
+/* Projects and Products as two side-by-side blocks on wide screens. */
+.home-duo{display:grid;grid-template-columns:1fr 1fr;gap:2.4rem;max-width:1240px;margin:0 auto;align-items:start}
+.home-duo .home-sec{max-width:none;min-width:0;padding:3.4rem 0 .8rem}
+.home-duo .home-sec .lal-feed-grid.count-3-plus{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-duo .home-sec .lal-feed-grid.count-1{max-width:none}
+.home-duo .home-sec .lal-feed-grid.count-1 .lal-feed-card{flex-direction:column}
+.home-duo .home-sec .lal-feed-grid.count-1 .lal-feed-media{flex:none;aspect-ratio:16/10;min-height:0}
+.home-duo .home-sec .lal-feed-grid.count-1 .lal-feed-info{padding:1rem 1.1rem 1.2rem}
+@media (max-width:900px){
+  .home-duo{grid-template-columns:1fr;gap:0}
+}
+@media (max-width:520px){
+  .home-duo .home-sec .lal-feed-grid.count-3-plus{grid-template-columns:1fr}
 }
 /* Projects and Products currently hold a single post each. Show those as a
    full-width horizontal block (image beside the copy) instead of one very
@@ -1308,7 +1320,16 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
 /* ---------- 5-card carousel (home) ----------
    Reuses the theme's .lal-consulting-* slider chrome (arrows + dots) with
    the LAL .lal-do-card / .lal-role content inside each slide. */
-.lal-hero .lal-consulting-section{max-width:980px;margin:2.8rem auto 0}
+.lal-hero .lal-consulting-section{max-width:980px;margin:0 auto}
+/* "About" is the first slide of the same carousel as the "What we do" cards. */
+.lal-hero .lal-consulting-slide .lal-about-card{text-align:center;align-items:center}
+.lal-hero .lal-consulting-slide .lal-about-card .lal-who-title{
+  font-size:clamp(1.6rem,4vw,2.6rem);margin:.55rem auto .45rem;
+}
+.lal-hero .lal-consulting-slide .lal-about-card .lal-who-title-ar{margin-bottom:.9rem}
+.lal-hero .lal-consulting-slide .lal-about-card .lal-who-text{font-size:.95rem;line-height:1.75}
+/* Book Now / See our work sit under the carousel, not inside it. */
+.lal-hero .hero-inner > .lal-who-cta{margin-top:.4rem}
 .lal-hero .lal-consulting-slider{min-height:0}
 .lal-hero .lal-consulting-slide{padding:8px 58px 66px;min-height:0}
 .lal-hero .lal-consulting-slide .lal-do-card,
