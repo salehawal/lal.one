@@ -1355,10 +1355,11 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
 .lal-hero .lal-consulting-slide .lal-do-steps strong{font-size:1.17rem}
 .lal-hero .lal-consulting-slide .lal-do-steps span,
 .lal-hero .lal-consulting-slide .lal-do-steps b{font-size:1.07rem}
-/* Every card is as tall as the tallest card (main.js sets the matching
-   min-height) and the content sits in the middle of the card. */
-.lal-hero .lal-consulting-slide .lal-do-card,
-.lal-hero .lal-consulting-slide .lal-role{justify-content:center}
+/* Each card keeps its own height (main.js fits the slider to the active
+   card), so the content is not forced to a common height. */
+/* Card 4 ("Your Journey"): the Plan / Project / Product stages sit side
+   by side on wide screens and stack on small ones. */
+.lal-hero .lal-consulting-slide .lal-do-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* Book Now / See our work sit under the carousel, not inside it. */
 .lal-hero .hero-inner > .lal-who-cta{margin-top:.4rem}
 .lal-hero .lal-consulting-slider{min-height:0}
@@ -1379,6 +1380,7 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
   .lal-hero .lal-consulting-btn{width:34px;font-size:34px;line-height:44px}
   .lal-hero .lal-consulting-dots{bottom:16px}
   .lal-hero .lal-consulting-slide .lal-do-card{padding:1.15rem 1.05rem 1.25rem}
+  .lal-hero .lal-consulting-slide .lal-do-steps{grid-template-columns:1fr}
 }
 
 /* ---------- /p/posts.html fallback ----------
