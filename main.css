@@ -1321,13 +1321,20 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
    Reuses the theme's .lal-consulting-* slider chrome (arrows + dots) with
    the LAL .lal-do-card / .lal-role content inside each slide. */
 .lal-hero .lal-consulting-section{max-width:980px;margin:0 auto}
-/* "About" is the first slide of the same carousel as the "What we do" cards. */
-.lal-hero .lal-consulting-slide .lal-about-card{text-align:center;align-items:center}
+/* "About" is the first slide of the same carousel as the "What we do" cards,
+   so it uses the same card typography (title, Arabic title, body) as them. */
+.lal-hero .lal-consulting-slide .lal-about-card{text-align:start;align-items:stretch}
 .lal-hero .lal-consulting-slide .lal-about-card .lal-who-title{
-  font-size:clamp(1.6rem,4vw,2.6rem);margin:.55rem auto .45rem;
+  font-family:'Cairo',sans-serif;font-size:1.12rem;font-weight:700;line-height:1.35;
+  letter-spacing:normal;color:#0f172a;max-width:none;margin:.2rem 0 0;text-align:start;
 }
-.lal-hero .lal-consulting-slide .lal-about-card .lal-who-title-ar{margin-bottom:.9rem}
-.lal-hero .lal-consulting-slide .lal-about-card .lal-who-text{font-size:.95rem;line-height:1.75}
+.lal-hero .lal-consulting-slide .lal-about-card .lal-who-title-ar{
+  font-family:'Cairo',sans-serif;font-size:.98rem;font-weight:600;line-height:1.7;
+  color:#2563eb;margin:0;text-align:right;
+}
+.lal-hero .lal-consulting-slide .lal-about-card .lal-who-text{
+  font-size:.93rem;line-height:1.7;color:#475569;max-width:none;margin:0;text-align:start;
+}
 /* Book Now / See our work sit under the carousel, not inside it. */
 .lal-hero .hero-inner > .lal-who-cta{margin-top:.4rem}
 .lal-hero .lal-consulting-slider{min-height:0}
