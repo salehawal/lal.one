@@ -930,7 +930,8 @@ function initLalConsulting(){
   var next=document.getElementById('lalConsultingNext');
   if(!section||!slider||!track||!dots.length||!prev||!next||section.getAttribute('data-lal-ready')==='1')return;
   section.setAttribute('data-lal-ready','1');
-  var total=dots.length,index=0,timer=null,interval=5500;
+  /* Auto-advance every 10 seconds. */
+  var total=dots.length,index=0,timer=null,interval=10000;
   function sizeToActive(){
     var active=track.children[index];
     if(active)slider.style.height=active.offsetHeight+'px';
