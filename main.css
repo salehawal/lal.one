@@ -1340,6 +1340,11 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
 .lal-hero .lal-consulting-slide .lal-do-card h3,
 .lal-hero .lal-consulting-slide .lal-role h2{font-size:1.68rem}
 .lal-hero .lal-consulting-slide .lal-about-card .lal-who-title{font-size:1.68rem}
+/* Arabic card titles: same size as the English title. Cairo draws Arabic
+   glyphs smaller than Latin at the same font size, so the Arabic line looks
+   smaller even when the value is equal. */
+.lal-hero .lal-consulting-slide .lal-do-card h3 + .lal-do-ar,
+.lal-hero .lal-consulting-slide .lal-about-card .lal-who-title-ar{font-size:1.68rem}
 /* Book Now / See our work sit under the carousel, not inside it. */
 .lal-hero .hero-inner > .lal-who-cta{margin-top:.4rem}
 .lal-hero .lal-consulting-slider{min-height:0}
