@@ -932,7 +932,25 @@ function initLalConsulting(){
   section.setAttribute('data-lal-ready','1');
   /* Auto-advance every 10 seconds. */
   var total=dots.length,index=0,timer=null,interval=10000;
+  function cards(){
+    var out=[];
+    for(var i=0;i<track.children.length;i++){
+      var c=track.children[i].querySelector('.lal-do-card,.lal-role');
+      if(c)out.push(c);
+    }
+    return out;
+  }
+  /* Give every card the height of the tallest card, so the cards do not
+     jump in size when the carousel moves. Measured with the min-height
+     cleared first, otherwise the old value would be measured. */
+  function equalizeCards(){
+    var list=cards(),max=0,i;
+    for(i=0;i<list.length;i++)list[i].style.minHeight='';
+    for(i=0;i<list.length;i++)max=Math.max(max,list[i].offsetHeight);
+    if(max>0)for(i=0;i<list.length;i++)list[i].style.minHeight=max+'px';
+  }
   function sizeToActive(){
+    equalizeCards();
     var active=track.children[index];
     if(active)slider.style.height=active.offsetHeight+'px';
   }

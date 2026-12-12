@@ -1345,6 +1345,20 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
    smaller even when the value is equal. */
 .lal-hero .lal-consulting-slide .lal-do-card h3 + .lal-do-ar,
 .lal-hero .lal-consulting-slide .lal-about-card .lal-who-title-ar{font-size:1.68rem}
+/* Card content (not the titles) 30% bigger: body text .93rem -> 1.21rem,
+   highlight .9rem -> 1.17rem, step label .9rem -> 1.17rem, step text
+   .82rem -> 1.07rem. */
+.lal-hero .lal-consulting-slide .lal-do-card p,
+.lal-hero .lal-consulting-slide .lal-role p,
+.lal-hero .lal-consulting-slide .lal-about-card .lal-who-text{font-size:1.21rem}
+.lal-hero .lal-consulting-slide .lal-do-hl{font-size:1.17rem}
+.lal-hero .lal-consulting-slide .lal-do-steps strong{font-size:1.17rem}
+.lal-hero .lal-consulting-slide .lal-do-steps span,
+.lal-hero .lal-consulting-slide .lal-do-steps b{font-size:1.07rem}
+/* Every card is as tall as the tallest card (main.js sets the matching
+   min-height) and the content sits in the middle of the card. */
+.lal-hero .lal-consulting-slide .lal-do-card,
+.lal-hero .lal-consulting-slide .lal-role{justify-content:center}
 /* Book Now / See our work sit under the carousel, not inside it. */
 .lal-hero .hero-inner > .lal-who-cta{margin-top:.4rem}
 .lal-hero .lal-consulting-slider{min-height:0}
