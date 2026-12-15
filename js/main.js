@@ -992,43 +992,45 @@ else initLalConsulting();
 })();
 
 /* ============================================================
-   LAL FEED v2  -  card grids from the blog's own JSON feed
+   LAL FEED  -  card grids from the blog's own JSON feed
    ------------------------------------------------------------
-   One line on any page / post / template (HTML view):
+   Pages fill themselves (see AUTO_PAGES): /p/posts.html, /p/projects.html and
+   /p/products.html need no embed code. To place a feed anywhere else:
 
-     <script>LALFeed('#product')</script>        every post labelled #product
-     <script>LALFeed('#project')</script>        every post labelled #project
-     <script>LALFeed('*')</script>               ALL posts (search + lazy paging)
+     <div data-lal-feed="#project"></div>      every post labelled #project
+     <div data-lal-feed="#product"></div>      every post labelled #product
+     <div data-lal-feed="*"></div>             ALL posts (search + lazy paging)
 
-   Renders where the script tag sits. Cards load 20 at a time (4 x 5)
-   as the visitor scrolls, with an animated spinner.
+   (or, in HTML view:  <script>LALFeed('#product')</script>)
 
-   Options (2nd argument), all optional:
-     search:   true        search box (default true; ignored with limit)
-     pageSize: 20          cards per batch
-     limit:    4           newest N only, no paging (home sections)
-     more:     '/p/x.html' adds a "View all" link (use with limit)
-     kicker:   'Text'      small tag above each title
-     date:     true        date badge on the image (default true for '*')
-     exclude:  ['#a']      '*' mode only; default ['#project','#product']
-     newTab:   false
-     target:   '#id'       render there instead of at the script tag
-
-   Declarative form (what the theme's home page uses):
-     <div data-lal-feed="#project" data-limit="4" data-more="/p/projects.html"></div>
-     <div data-lal-feed="*" data-limit="4" data-more="/p/posts.html"></div>
+   Options as data-attributes (or the 2nd argument of LALFeed):
+     data-limit="4"            newest N only, no paging (home sections)
+     data-more="/p/posts.html" "View all" link (use with limit)
+     data-featured="true"      '*' mode: a large featured card above the grid. It is
+                               the post tagged #featured, else the newest article
+                               (data-featured="#other" picks another label)
+     data-page-size="20"       cards per batch (4 x 5)
+     data-search="false"       hide the search box
+     data-kicker="Text"        small tag above each title
+     data-date="true|false"    date badge on the image (default true for '*')
+     data-exclude="#a,#b"      '*' mode: skip these labels
+                               (default #project,#product; "" = skip none)
+     data-new-tab="true"
 
    Layout rule: 1 item = full row, 2 = two centered, 3+ = auto-fill grid.
    ============================================================ */
 (function(){
   var KINDS = { '#project': 'Project | مشروع', '#product': 'Product | منتج' };
   var TXT = {
-    search: 'Search | بحث',
-    empty:  'Nothing here yet | لا يوجد محتوى بعد',
-    none:   'No matches | لا توجد نتائج',
-    fail:   'Could not load. Tap to retry | تعذر التحميل، اضغط للمحاولة',
-    all:    'View all | عرض الكل'
+    search:   'Search | بحث',
+    empty:    'Nothing here yet | لا يوجد محتوى بعد',
+    none:     'No matches | لا توجد نتائج',
+    fail:     'Could not load. Tap to retry | تعذر التحميل، اضغط للمحاولة',
+    all:      'View all | عرض الكل',
+    featured: 'Featured | مميز'
   };
+  /* pages that fill themselves: path -> label ('*' = all posts) */
+  var AUTO_PAGES = { '/p/posts.html': '*', '/p/projects.html': '#project', '/p/products.html': '#product' };
   var CACHE_MS = 5 * 60 * 1000;
   var DEFAULT_EXCLUDE = ['#project', '#product'];
   var uid = 0;
@@ -1087,15 +1089,15 @@ else initLalConsulting();
     });
   }
 
-  /* '*' mode: page through ALL posts on demand; q = server-side search */
-  function pageSource(o, q, skipPath){
+  /* '*' mode: page through ALL posts on demand; q = server-side search;
+     skips = post paths to leave out (the featured post) */
+  function pageSource(o, q, skips){
     var start = 1, done = false, buf = [];
     var max = Math.min(150, Math.max(o.pageSize * 2, 20));
     function keep(it){
       if(!it) return false;
       for(var i = 0; i < o.exclude.length; i++) if(it.cats.indexOf(o.exclude[i]) !== -1) return false;
-      if(skipPath && pathOf(it.url) === skipPath) return false;
-      return true;
+      return skips.indexOf(pathOf(it.url)) === -1;
     }
     function fill(n){
       if(buf.length >= n || done) return Promise.resolve();
@@ -1122,8 +1124,9 @@ else initLalConsulting();
     if(text != null) n.textContent = text;
     return n;
   }
-  function titleNode(title){
-    var h = el('h3', 'lal-feed-title');
+  /* "English | Arabic" -> two stacked lines, each with its own text direction */
+  function titleNode(title, cls){
+    var h = el('h3', cls || 'lal-feed-title');
     title.split(/\s*\|\s*/).forEach(function(part){
       if(!part) return;
       var s = el('span', 'lal-feed-line', part);
@@ -1138,55 +1141,41 @@ else initLalConsulting();
     try { return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); }
     catch(e){ return d.toDateString(); }
   }
+  /* thumbnail (or the LAL. placeholder) with the optional date badge */
+  function media(item, o, cls){
+    var m = el('div', cls);
+    if(item.thumb){
+      var img = el('img');
+      img.src = item.thumb; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      m.appendChild(img);
+    } else {
+      var ph = el('div', 'lal-feed-ph');
+      ph.innerHTML = 'LAL<span>.</span>';
+      m.appendChild(ph);
+    }
+    if(o.date && item.date) m.appendChild(el('span', 'lal-feed-date', fmtDate(item.date)));
+    return m;
+  }
   function card(item, o, kicker){
     var a = el('a', 'lal-feed-card');
     a.href = item.url;
     if(o.newTab){ a.target = '_blank'; a.rel = 'noopener'; }
-    var media = el('div', 'lal-feed-media');
-    if(item.thumb){
-      var img = el('img');
-      img.src = item.thumb; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
-      media.appendChild(img);
-    } else {
-      var ph = el('div', 'lal-feed-ph');
-      ph.innerHTML = 'LAL<span>.</span>';
-      media.appendChild(ph);
-    }
-    if(o.date && item.date) media.appendChild(el('span', 'lal-feed-date', fmtDate(item.date)));
-    a.appendChild(media);
+    a.appendChild(media(item, o, 'lal-feed-media'));
     var info = el('div', 'lal-feed-info');
     if(kicker) info.appendChild(el('span', 'lal-feed-kicker', kicker));
     info.appendChild(titleNode(item.title));
     a.appendChild(info);
     return a;
   }
-  /* Large featured card used as the first item of the home posts feed. */
+  /* large card shown above the home posts row */
   function featuredCard(item, o){
     var a = el('a', 'lal-feed-featured');
     a.href = item.url;
     if(o.newTab){ a.target = '_blank'; a.rel = 'noopener'; }
-    var media = el('div', 'lal-feed-featured-media');
-    if(item.thumb){
-      var img = el('img');
-      img.src = item.thumb; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
-      media.appendChild(img);
-    } else {
-      var ph = el('div', 'lal-feed-ph');
-      ph.innerHTML = 'LAL<span>.</span>';
-      media.appendChild(ph);
-    }
-    if(o.date && item.date) media.appendChild(el('span', 'lal-feed-date', fmtDate(item.date)));
-    a.appendChild(media);
+    a.appendChild(media(item, o, 'lal-feed-featured-media'));
     var info = el('div', 'lal-feed-featured-info');
-    info.appendChild(el('span', 'lal-feed-kicker', 'Featured | مميز'));
-    var h = el('h3', 'lal-feed-featured-title');
-    item.title.split(/\s*\|\s*/).forEach(function(part){
-      if(!part) return;
-      var s = el('span', 'lal-feed-line', part);
-      s.setAttribute('dir', 'auto');
-      h.appendChild(s);
-    });
-    info.appendChild(h);
+    info.appendChild(el('span', 'lal-feed-kicker', TXT.featured));
+    info.appendChild(titleNode(item.title, 'lal-feed-featured-title'));
     if(o.date && item.date) info.appendChild(el('span', 'lal-feed-featured-date', fmtDate(item.date)));
     a.appendChild(info);
     return a;
@@ -1206,13 +1195,6 @@ else initLalConsulting();
 
     var kicker = o.kicker != null ? o.kicker :
                  (posts ? '' : (KINDS[label.toLowerCase()] || label.replace(/^#/, '')));
-    var skipPath = '';
-    if(posts && o.skipFeatured){
-      var fa = document.querySelectorAll('.featured-post a[href]');
-      for(var i = 0; i < fa.length; i++){
-        if(/\/\d{4}\/\d{2}\/[^\/]+\.html$/.test(pathOf(fa[i].href))){ skipPath = pathOf(fa[i].href); break; }
-      }
-    }
 
     var input = null;
     if(o.search && !o.limit){
@@ -1223,7 +1205,7 @@ else initLalConsulting();
       bar.appendChild(input); root.appendChild(bar);
     }
     var featuredSlot = null;
-    if (o.featured) {
+    if(posts && o.featured){
       featuredSlot = el('div', 'lal-feed-featured-slot');
       root.appendChild(featuredSlot);
     }
@@ -1231,7 +1213,7 @@ else initLalConsulting();
     var foot = el('div', 'lal-feed-foot'); root.appendChild(foot);
 
     var all = [], view = [], src = null, shown = 0, busy = false, observer = null, gen = 0, q = '';
-    var featuredDone = false;
+    var skips = [];
     var size = o.limit || o.pageSize;
 
     function setLayout(n){
@@ -1248,7 +1230,7 @@ else initLalConsulting();
       if(o.limit || exhausted()) return;
       if(!('IntersectionObserver' in window)){ more(); return; }
       /* a fresh observer fires at once if the bottom is already in view,
-         so a tall screen keeps filling until the page scrolls */
+         so a tall screen keeps filling until the page can scroll */
       observer = new IntersectionObserver(function(es){ if(es[0].isIntersecting) more(); },
                                           { rootMargin: '500px 0px' });
       observer.observe(foot);
@@ -1269,16 +1251,11 @@ else initLalConsulting();
       busy = true;
       var g = gen, sp = spinner();
       grid.appendChild(sp);
-      Promise.all([batch(), wait(posts || !all.length ? 0 : 350)]).then(function(r){
+      /* after the first batch, hold the spinner for a beat so it is actually seen */
+      Promise.all([batch(), wait(shown ? 450 : 0)]).then(function(r){
         if(g !== gen) return;
         sp.remove();
         var items = r[0], frag = document.createDocumentFragment();
-        /* The newest item of the home posts feed gets the large featured
-           layout; the following four go into the horizontal card row. */
-        if(o.featured && !featuredDone && items.length){
-          featuredSlot.appendChild(featuredCard(items.shift(), o));
-          featuredDone = true;
-        }
         items.forEach(function(it, i){
           var c = card(it, o, kicker);
           c.style.setProperty('--d', (i * 45) + 'ms');
@@ -1299,14 +1276,33 @@ else initLalConsulting();
       }).catch(function(e){ if(window.console) console.warn('LALFeed:', e); fail(g); });
     }
 
+    /* featured card: the post tagged #featured, else the newest article */
+    function resolveFeatured(g){
+      return getJSON(location.origin + '/feeds/posts/summary/-/' + encodeURIComponent(o.featured) + '?alt=json&max-results=1')
+        .then(function(d){ var e = ((d.feed || {}).entry || [])[0]; return e ? toItem(e) : null; })
+        .catch(function(){ return null; })
+        .then(function(item){
+          if(item) return item;
+          return src.take(1).then(function(a){ return a[0] || null; }).catch(function(){ return null; });
+        })
+        .then(function(item){
+          if(g !== gen || !item) return;
+          skips.push(pathOf(item.url));   /* keep it out of the row below */
+          featuredSlot.appendChild(featuredCard(item, o));
+        });
+    }
+
     function restart(query){
       gen++; q = query || ''; shown = 0; busy = false; unwatch();
-      featuredDone = false;
+      var g = gen;
       if(featuredSlot) featuredSlot.innerHTML = '';
       grid.innerHTML = ''; setLayout(3);
       if(posts){
-        src = pageSource(o, q, skipPath);
-        more();
+        skips.length = 0;
+        src = pageSource(o, q, skips);
+        grid.appendChild(spinner());
+        var go = function(){ if(g === gen){ grid.innerHTML = ''; more(); } };
+        if(featuredSlot && !q) resolveFeatured(g).then(go, go); else go();
       } else if(!loadedOnce){
         loadLabel();
       } else {
@@ -1358,11 +1354,10 @@ else initLalConsulting();
       limit:    o.limit > 0 ? o.limit : 0,
       more:     o.more || '',
       kicker:   o.kicker,
-      featured: !!o.featured,
-      skipFeatured: o.skipFeatured !== false,
+      featured: o.featured === true ? '#featured' : (o.featured || ''),
       date:     o.date != null ? !!o.date : posts,
       newTab:   !!o.newTab,
-      exclude:  (o.exclude === false ? [] : (o.exclude || DEFAULT_EXCLUDE)).map(function(s){ return String(s).toLowerCase(); })
+      exclude:  (o.exclude === false ? [] : (o.exclude || DEFAULT_EXCLUDE)).map(function(s){ return String(s).trim().toLowerCase(); })
     };
     var root = null;
     if(o.target) root = typeof o.target === 'string' ? document.querySelector(o.target) : o.target;
@@ -1380,7 +1375,7 @@ else initLalConsulting();
 
   function auto(){
     document.querySelectorAll('[data-lal-feed]:not(.lal-feed)').forEach(function(n){
-      var ex = n.getAttribute('data-exclude');
+      var ex = n.getAttribute('data-exclude'), ft = n.getAttribute('data-featured');
       LALFeed(n.getAttribute('data-lal-feed'), {
         target: n,
         limit: +n.getAttribute('data-limit') || 0,
@@ -1389,12 +1384,43 @@ else initLalConsulting();
         kicker: n.hasAttribute('data-kicker') ? n.getAttribute('data-kicker') : undefined,
         search: n.getAttribute('data-search') !== 'false',
         date: n.hasAttribute('data-date') ? n.getAttribute('data-date') === 'true' : undefined,
-        featured: n.getAttribute('data-featured') === 'true',
-        skipFeatured: n.getAttribute('data-skip-featured') !== 'false',
+        featured: ft === null ? '' : (ft === '' || ft === 'true' ? true : ft),
         newTab: n.getAttribute('data-new-tab') === 'true',
         exclude: ex === null ? undefined : (ex === '' ? false : ex.split(','))
       });
     });
+  }
+
+  /* /p/posts.html, /p/projects.html, /p/products.html need no embed code.
+     - The page exists: the feed goes into its (empty) body.
+     - /p/posts.html has no Blogger page: the theme serves its 404 view with a
+       #lalPostsFallback host (Blog1, isError branch). Hide the error copy via CSS
+       (body.lal-posts-page), add a heading and mount the all-posts feed there. */
+  function autoPage(){
+    var path = location.pathname.toLowerCase().replace(/\/+$/, '');
+    if(!/\.html$/.test(path)) path += '.html';
+    var label = AUTO_PAGES[path];
+    if(!label || document.querySelector('.lal-feed, [data-lal-feed], #blogger-product-grid')) return;
+
+    var host = document.getElementById('lalPostsFallback');
+    if(host){
+      document.body.classList.add('lal-posts-page');
+      var head = el('div', 'section-head');
+      var h2 = el('h2');
+      var ar = el('span', 'ar', 'المقالات');
+      ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar');
+      h2.appendChild(document.createTextNode('Posts '));
+      h2.appendChild(ar);
+      head.appendChild(el('span', 'kicker', 'All posts | كل المقالات'));
+      head.appendChild(h2);
+      host.parentNode.insertBefore(head, host);
+    } else {
+      var body = document.querySelector('.post-body');
+      if(!body) return;
+      host = el('div');
+      body.appendChild(host);
+    }
+    LALFeed(label, { target: host });
   }
 
   /* booking widget: load its script only when the visitor nears it
@@ -1416,30 +1442,7 @@ else initLalConsulting();
     io.observe(host);
   }
 
-  /* /p/posts.html is not a real Blogger page, so it renders the theme's
-     404 view. Turn that view into a working all-posts page: hide the error
-     copy and mount the same feed used elsewhere (20 per batch, lazy-loads
-     with the animated spinner as the visitor scrolls). */
-  function postsFallback(){
-    var path = location.pathname.replace(/\/+$/, '');
-    if(!/\/p\/posts(\.html)?$/.test(path)) return;
-    var host = document.getElementById('lalPostsFallback');
-    if(!host || host.getAttribute('data-lal-ready') === '1') return;
-    host.setAttribute('data-lal-ready', '1');
-    document.body.classList.add('lal-posts-page');
-    var head = el('div', 'section-head');
-    var kicker = el('span', 'kicker', 'All posts | كل المقالات');
-    var h2 = el('h2');
-    h2.appendChild(document.createTextNode('Posts '));
-    var ar = el('span', 'ar', 'المقالات');
-    ar.setAttribute('dir', 'rtl'); ar.setAttribute('lang', 'ar');
-    h2.appendChild(ar);
-    head.appendChild(kicker); head.appendChild(h2);
-    host.parentNode.insertBefore(head, host);
-    LALFeed('*', { target: host, search: true, pageSize: 20, date: true });
-  }
-
-  function ready(){ auto(); lazyBooking(); postsFallback(); }
+  function ready(){ auto(); autoPage(); lazyBooking(); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
   else ready();
 })();

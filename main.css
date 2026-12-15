@@ -423,7 +423,8 @@ svg:not(:root).touch-icon{overflow:visible}
 .nav-menu{display:flex;align-items:center;gap:clamp(.8rem,1.5vw,1.9rem);list-style:none;margin:0;padding:0;flex-wrap:nowrap}
 .nav-menu li{margin:0;flex:0 0 auto}
 /* Site logo in the menu bar, left of the nav links (same on every page) */
-.header-logo{display:flex;align-items:center;flex:0 0 auto}
+.header-logo{position:relative;display:flex;align-items:center;flex:0 0 auto}
+.header-logo::after{content:"";position:absolute;top:-3px;bottom:-3px;left:0;right:0} /* 47px tap area, nothing moves */
 .header-logo img{height:41px;width:auto;display:block}
 .nav-link{
   position:relative;color:#2563eb;font-weight:500;font-size:.92rem;
@@ -444,7 +445,7 @@ svg:not(:root).touch-icon{overflow:visible}
 .nav-link:hover::after,.nav-link.active::after{transform:scaleX(1)}
 .nav-toggle{
   display:none;position:absolute;inset-inline-end:1.25rem;top:50%;transform:translateY(-50%);
-  width:42px;height:42px;border:1px solid #e6eaf2;border-radius:12px;
+  width:44px;height:44px;border:1px solid #e6eaf2;border-radius:12px;
   background:#fff;cursor:pointer;
   flex-direction:column;align-items:center;justify-content:center;gap:5px;
 }
@@ -488,6 +489,7 @@ body.search-view .lal-hero{display:none}
 body.search-view .featured-post,
 body.label-view .featured-post,
 body.archive-view .featured-post,
+body.error-view .featured-post,
 body.item-view .featured-post{display:none !important}
 .hero-inner{
   /* width:100% + min-width:0 keep this flex child (of .lal-hero) from
@@ -1047,24 +1049,21 @@ body.home-view .featured-post{display:none !important}
 
 .lal-feed-search{max-width:420px;margin:0 auto 1.6rem}
 .lal-feed-search input{
-  width:100%;padding:.8rem 1.1rem;font:inherit;font-size:.95rem;color:#0f172a;
+  width:100%;padding:.8rem 1.1rem;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;color:#0f172a;
   background:#fff;border:1px solid #dbe4f5;border-radius:999px;outline:none;
   transition:border-color .2s,box-shadow .2s;
 }
 .lal-feed-search input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
 
-/* count-based layout: 1 = full row, 2 = two centered, 3+ = auto-fill */
+/* count-based layout: 1 = full row, 2 = two centered, 3+ = 4 columns stepping down to 3, 2, 1 */
 .lal-feed-grid{display:grid;gap:1.4rem;width:100%}
 .lal-feed-grid.count-1{grid-template-columns:1fr}
 .lal-feed-grid.count-2{grid-template-columns:repeat(2,minmax(250px,420px));justify-content:center}
-.lal-feed-grid.count-3-plus{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-@media (max-width:640px){
-  .lal-feed-grid.count-2{grid-template-columns:1fr}
-  .lal-feed-grid.count-3-plus{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
-}
-@media (max-width:420px){
-  .lal-feed-grid.count-3-plus{grid-template-columns:1fr}
-}
+.lal-feed-grid.count-3-plus{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.lal-feed-grid.count-3-plus{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.lal-feed-grid.count-3-plus{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}}
+@media (max-width:640px){.lal-feed-grid.count-2{grid-template-columns:1fr}}
+@media (max-width:480px){.lal-feed-grid.count-3-plus{grid-template-columns:1fr}}
 
 .lal-feed-card{
   display:flex;flex-direction:column;overflow:hidden;
@@ -1099,6 +1098,9 @@ body.home-view .featured-post{display:none !important}
 .lal-feed-title{margin:0;font-size:1rem;font-weight:600;line-height:1.5;color:#0f172a}
 .lal-feed-line{display:block;unicode-bidi:plaintext}
 .lal-feed-line + .lal-feed-line{margin-top:.15rem;font-size:.92rem;font-weight:500;color:#475569}
+/* On a page body (Products, Projects...) the theme's .post-body img / h3 rules would leak into the cards. */
+.lal-feed .lal-feed-media img,.lal-feed .lal-feed-featured-media img{margin:0 !important;border-radius:0 !important;max-width:none !important;float:none !important}
+.lal-feed .lal-feed-title,.lal-feed .lal-feed-featured-title{margin:0 !important;padding:0;border:0}
 
 .lal-feed-spinner{padding:1.4rem 0}
 .lal-feed-foot{min-height:1px;text-align:center}
@@ -1147,7 +1149,6 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
 .nav-menu .nav-cta .nav-link:hover{background:#1d4ed8;color:#fff}
 
 /* ---------- who we are ---------- */
-.lal-who{text-align:center}
 .lal-who-title{
   font-family:'Cairo',sans-serif;font-size:clamp(1.9rem,4.6vw,3.3rem);font-weight:800;
   line-height:1.15;letter-spacing:-.02em;color:#0f172a;margin:.9rem auto .5rem;max-width:860px;
@@ -1167,7 +1168,9 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
 }
 .btn-ghost:visited{color:#2563eb;border-color:#2563eb}
 .btn-ghost:active{color:#2563eb}
-.btn-ghost:hover,.btn-ghost:hover:visited{background:#2563eb;color:#fff;transform:translateY(-2px)}
+@media (hover:hover){
+  .btn-ghost:hover,.btn-ghost:hover:visited{background:#2563eb;color:#fff;transform:translateY(-2px)}
+}
 .btn-ghost:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:3px}
 .btn-ghost .ar,.btn-book .ar{font-weight:500;opacity:.9}
 /* The template's visited-link colour is the old theme's yellow-green
@@ -1176,14 +1179,10 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
    state of these CTAs in the site palette. */
 .btn-book:visited,.btn-book:focus{color:#fff}
 .lal-feed-more:visited,.lal-feed-more:focus{color:#fff}
-.home-book-note a:visited,.home-book-lead a:visited,
+.home-book-lead a:visited,
 .post-filter-message a:visited,.lal-posts-fallback a:visited{color:#2563eb}
 .lal-footer a:visited{color:#eef2fb}
 
-.lal-do{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem;
-  margin-top:3.2rem;text-align:start;
-}
 .lal-do-card{
   display:flex;flex-direction:column;gap:.55rem;padding:1.5rem 1.4rem 1.6rem;
   background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
@@ -1196,17 +1195,17 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
   color:#2563eb;background:#eef2ff;padding:.22rem .7rem;border-radius:999px;
 }
 .lal-do-card h3,.lal-role h2{
-  margin:.2rem 0 0;font-family:'Cairo',sans-serif;font-size:1.12rem;font-weight:700;line-height:1.35;color:#0f172a;
+  margin:.2rem 0 0;font-family:'Cairo',sans-serif;font-size:1.68rem;font-weight:700;line-height:1.35;color:#0f172a;
 }
-.lal-do-card p,.lal-role p{margin:0;color:#475569;font-size:.93rem;line-height:1.7}
+.lal-do-card p,.lal-role p{margin:0;color:#475569;font-size:1.21rem;line-height:1.7}
 .lal-do-ar{direction:rtl;text-align:right;color:#334155}
-.lal-do-card h3 + .lal-do-ar{font-weight:600;font-size:.98rem;color:#2563eb}
-.lal-do-hl{margin-top:.35rem;font-size:.9rem;font-weight:700;color:#102a56;line-height:1.5}
+.lal-do-card h3 + .lal-do-ar{font-weight:600;font-size:1.68rem;color:#2563eb}
+.lal-do-hl{margin-top:.35rem;font-size:1.17rem;font-weight:700;color:#102a56;line-height:1.5}
 .lal-do-steps{list-style:none;margin:.3rem 0 0;padding:0;display:grid;gap:.7rem}
 .lal-do-steps li{padding:.7rem .85rem;background:#f4f7ff;border-radius:.8rem;display:grid;gap:.15rem}
-.lal-do-steps strong{font-size:.9rem;color:#102a56}
-.lal-do-steps span{font-size:.82rem;color:#475569;line-height:1.5}
-.lal-do-steps b{font-size:.82rem;font-weight:500;color:#334155;direction:rtl;text-align:right}
+.lal-do-steps strong{font-size:1.17rem;color:#102a56}
+.lal-do-steps span{font-size:1.07rem;color:#475569;line-height:1.5}
+.lal-do-steps b{font-size:1.07rem;font-weight:500;color:#334155;direction:rtl;text-align:right}
 
 .lal-role{
   max-width:820px;margin:2.6rem auto 0;padding:1.8rem 1.6rem;text-align:center;
@@ -1233,7 +1232,6 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
 @media (max-width:640px){
   .lal-who-cta{flex-direction:column;align-items:stretch}
   .lal-who-cta .btn-book,.btn-ghost{justify-content:center}
-  .lal-do{margin-top:2.4rem}
   .home-sec{padding-top:2.6rem}
 }
 
@@ -1325,36 +1323,16 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
    so it uses the same card typography (title, Arabic title, body) as them. */
 .lal-hero .lal-consulting-slide .lal-about-card{text-align:start;align-items:stretch}
 .lal-hero .lal-consulting-slide .lal-about-card .lal-who-title{
-  font-family:'Cairo',sans-serif;font-size:1.12rem;font-weight:700;line-height:1.35;
+  font-family:'Cairo',sans-serif;font-size:1.68rem;font-weight:700;line-height:1.35;
   letter-spacing:normal;color:#0f172a;max-width:none;margin:.2rem 0 0;text-align:start;
 }
 .lal-hero .lal-consulting-slide .lal-about-card .lal-who-title-ar{
-  font-family:'Cairo',sans-serif;font-size:.98rem;font-weight:600;line-height:1.7;
+  font-family:'Cairo',sans-serif;font-size:1.68rem;font-weight:600;line-height:1.7;
   color:#2563eb;margin:0;text-align:right;
 }
 .lal-hero .lal-consulting-slide .lal-about-card .lal-who-text{
-  font-size:.93rem;line-height:1.7;color:#475569;max-width:none;margin:0;text-align:start;
+  font-size:1.21rem;line-height:1.7;color:#475569;max-width:none;margin:0;text-align:start;
 }
-/* Card titles 50% bigger than the base 1.12rem (1.12 x 1.5 = 1.68rem).
-   The About title grows with them so the cards still match. */
-.lal-hero .lal-consulting-slide .lal-do-card h3,
-.lal-hero .lal-consulting-slide .lal-role h2{font-size:1.68rem}
-.lal-hero .lal-consulting-slide .lal-about-card .lal-who-title{font-size:1.68rem}
-/* Arabic card titles: same size as the English title. Cairo draws Arabic
-   glyphs smaller than Latin at the same font size, so the Arabic line looks
-   smaller even when the value is equal. */
-.lal-hero .lal-consulting-slide .lal-do-card h3 + .lal-do-ar,
-.lal-hero .lal-consulting-slide .lal-about-card .lal-who-title-ar{font-size:1.68rem}
-/* Card content (not the titles) 30% bigger: body text .93rem -> 1.21rem,
-   highlight .9rem -> 1.17rem, step label .9rem -> 1.17rem, step text
-   .82rem -> 1.07rem. */
-.lal-hero .lal-consulting-slide .lal-do-card p,
-.lal-hero .lal-consulting-slide .lal-role p,
-.lal-hero .lal-consulting-slide .lal-about-card .lal-who-text{font-size:1.21rem}
-.lal-hero .lal-consulting-slide .lal-do-hl{font-size:1.17rem}
-.lal-hero .lal-consulting-slide .lal-do-steps strong{font-size:1.17rem}
-.lal-hero .lal-consulting-slide .lal-do-steps span,
-.lal-hero .lal-consulting-slide .lal-do-steps b{font-size:1.07rem}
 /* Each card keeps its own height (main.js fits the slider to the active
    card), so the content is not forced to a common height. */
 /* Card 4 ("Your Journey"): the Plan / Project / Product stages sit side
@@ -1389,6 +1367,9 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
    error message. */
 .lal-posts-page .status-msg-body,.lal-posts-page .lal-posts-error .blog-posts{display:none !important}
 .lal-posts-fallback{width:100%;margin:0 auto}
+/* The 404 view keeps the skin's fixed 786px floated column: give the posts page the full content width. */
+.lal-posts-page .centered-bottom{width:100%;max-width:1240px;margin:0 auto;padding:0 1.5rem}
+.lal-posts-page .main-container{float:none;width:100%;max-width:none;margin:0}
 .lal-posts-page .section-head{text-align:center;margin:0 0 2rem}
 .lal-posts-page .section-head h2{
   font-family:'Cairo',sans-serif;font-size:clamp(1.5rem,3vw,2.15rem);font-weight:800;
@@ -1396,3 +1377,12 @@ body.static-page .main-container{max-width:1240px;margin:0 auto;width:100%}
 }
 .lal-posts-page .section-head h2 .ar{display:block;margin-top:.15rem;font-size:.62em;font-weight:600;color:#2563eb}
 .lal-posts-fallback .lal-feed{padding-top:0}
+
+/* ---------- mobile browsers ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}            /* no font inflation when a phone rotates */
+@supports (min-height:100dvh){body,.page{min-height:100dvh}}         /* 100vh is taller than the visible area on phones */
+@media (pointer:coarse){                                             /* iOS zooms the page when a field under 16px is focused */
+  .centered-top .search form input[name='q'],
+  .comments .comment-form input,.comments .comment-form textarea{font-size:16px}
+}
+.mobile-menu a.mm-link{min-height:44px}
