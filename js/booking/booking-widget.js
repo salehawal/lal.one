@@ -6,7 +6,7 @@
  *
  * Use (any page):
  *   <div id="gmeet-booking-widget"></div>
- *   <script src="https://salehawal.github.io/lal/js/booking-widget.js"></script>
+ *   <script src="https://salehawal.github.io/lal/js/booking/booking-widget.js"></script>
  *
  * or load it only when scrolled near (what the theme does; main.js loads it):
  *   <div id="gmeet-booking-widget" data-src="https://.../booking-widget.js"></div>
@@ -22,7 +22,6 @@
 
   var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz5IXBgn1uyeBXlgsqaeYc7goK1EOSE43jl4npQfm3s27xL02vDoTweig-u8xiAKAu3fg/exec';
   var CONTAINER_ID = 'gmeet-booking-widget';
-  var SERVER_TZ = 'Africa/Cairo';
 
   function init() {
     var root = document.getElementById(CONTAINER_ID);
@@ -41,7 +40,7 @@
       });
     }
     function bi(en, ar) {
-      return esc(en) + ' <span class="gmb-ar" dir="rtl" lang="ar">' + esc(ar) + '</span>';
+      return esc(en) + ' <span class="gmb-ar" dir="rtl" lang="ar">' + esc(String(ar).replace(/[.…]+$/, '')) + '</span>';
     }
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     function key(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
@@ -88,12 +87,12 @@
         '.gmb-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.4rem;margin-bottom:1.2rem}',
         '.gmb-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}',
         '.gmb-cal-head strong{font-size:1rem}',
-        '.gmb-nav{width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font:inherit;font-size:1.1rem;line-height:1;color:#334155}',
+        '.gmb-nav{width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font:inherit;font-size:1.1rem;line-height:1;color:#334155}',
         '.gmb-nav:hover:not(:disabled){border-color:#2563eb;color:#2563eb}',
         '.gmb-nav:disabled{opacity:.35;cursor:default}',
         '.gmb-wd,.gmb-days{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;text-align:center}',
         '.gmb-wd{font-size:.72rem;color:#94a3b8;margin-bottom:.25rem}',
-        '.gmb-day{aspect-ratio:1/1;border:0;border-radius:.7rem;background:transparent;font:inherit;font-size:.9rem;color:#cbd5e1;cursor:default}',
+        '.gmb-day{height:2.75rem;display:flex;align-items:center;justify-content:center;border:0;border-radius:.7rem;background:transparent;font:inherit;font-size:.9rem;color:#cbd5e1;cursor:default}',
         '.gmb-day.on{color:#0f172a;background:#eef2ff;font-weight:600;cursor:pointer}',
         '.gmb-day.on:hover{background:#dbe6ff}',
         '.gmb-day.sel{background:#2563eb;color:#fff}',
@@ -103,14 +102,14 @@
         '.gmb-slot:hover{border-color:#2563eb}',
         '.gmb-slot[aria-pressed="true"]{background:#2563eb;border-color:#2563eb;color:#fff}',
         '.gmb-slot b{display:block;font-size:.92rem;font-weight:600}',
-        '.gmb-slot small{display:block;font-size:.68rem;opacity:.75;margin-top:.1rem}',
+        '.gmb-slot small{display:block;font-size:.75rem;opacity:.75;margin-top:.1rem}',
         '.gmb-tz{font-size:.76rem;color:#64748b;margin:.7rem 0 0}',
         '.gmb-empty{color:#64748b;font-size:.9rem;padding:1rem 0}',
         '.gmb-sum{background:#f4f7ff;border-radius:.9rem;padding:.7rem 1rem;font-size:.92rem;margin-bottom:.9rem;min-height:2.6rem;display:flex;align-items:center}',
         '.gmb-sum.dim{color:#64748b}',
         '.gmb-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}',
         '.gmb-form label{display:block;font-size:.76rem;font-weight:600;color:#475569;margin-bottom:.25rem}',
-        '.gmb-form input{width:100%;font:inherit;font-size:.95rem;padding:.7rem .9rem;border:1.5px solid #dbe4f5;border-radius:.8rem;outline:none;background:#fff;color:#0f172a}',
+        '.gmb-form input{width:100%;font:inherit;font-size:16px;padding:.7rem .9rem;border:1.5px solid #dbe4f5;border-radius:.8rem;outline:none;background:#fff;color:#0f172a}',
         '.gmb-form input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.14)}',
         '.gmb-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}',
         '.gmb-submit{grid-column:1/-1;margin-top:.3rem;font:inherit;font-size:1rem;font-weight:600;cursor:pointer;border:0;border-radius:999px;background:#2563eb;color:#fff;padding:.9rem 1.6rem;transition:background .2s,transform .2s,opacity .2s}',
