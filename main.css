@@ -1407,3 +1407,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}            /* no font 
   .comments .comment-form input,.comments .comment-form textarea{font-size:16px}
 }
 .mobile-menu a.mm-link{min-height:44px}
+
+/* ---------- gen_link_block(): post cards dropped into a post or page ---------- */
+.lal-link-block{margin:1.4rem 0;padding:0}
+.lal-link-block .lal-feed-grid.count-1{max-width:420px;margin-inline:auto}                 /* one link = one card, not a full-width banner */
+.lal-link-block .lal-feed-grid.count-3-plus{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+a.lal-link-fallback,a.lal-link-fallback:visited{
+  display:block;padding:.9rem 1.1rem;border:1px solid #dbe4f5;border-radius:1rem;background:#fff;
+  color:#2563eb;overflow-wrap:anywhere;text-decoration:none;
+}

@@ -1018,6 +1018,9 @@ else initLalConsulting();
      data-new-tab="true"
 
    Layout rule: 1 item = full row, 2 = two centered, 3+ = auto-fill grid.
+
+   Also in this file: gen_link_block(url) draws a post card for any post or page URL
+   (see its own comment block below).
    ============================================================ */
 (function(){
   var KINDS = { '#project': 'Project | مشروع', '#product': 'Product | منتج' };
@@ -1373,6 +1376,132 @@ else initLalConsulting();
   }
   window.LALFeed = LALFeed;
 
+  /* =========================================================================
+     gen_link_block(url [, options])  -  a post card for any post or page URL
+     -------------------------------------------------------------------------
+     Put it in the HTML view of any post or page, where the card should appear.
+     It draws the same card as the home page (image, date badge, title, and the
+     Project / Product tag when the post carries #project / #product):
+
+       <script>gen_link_block("https://www.lal.one/2026/11/business-lobby.html")</script>
+
+     Several links at once (laid out like the home page cards):
+
+       <script>gen_link_block(["https://www.lal.one/2026/11/a.html", "https://www.lal.one/2026/10/b.html"])</script>
+
+     If your editor strips <script>, use a div instead (separate several URLs with spaces):
+
+       <div data-lal-link="https://www.lal.one/2026/11/business-lobby.html"></div>
+
+     Options (2nd argument, or data-attributes on the div):
+       kicker: 'Text'   small tag above the title (default: from #project / #product)
+       date:   false    hide the date badge          (data-date="false")
+       newTab: true     open in a new tab            (data-new-tab="true")
+       target: '#id'    draw there instead of at the script tag
+
+     If a post cannot be loaded, its card is replaced by a plain link, so the
+     link itself never disappears.
+     ========================================================================= */
+  var LINK_CACHE_MS = 10 * 60 * 1000;
+
+  /* same site (www or not): use the page's own origin, otherwise the link's */
+  function feedBase(u){
+    var same = u.hostname.replace(/^www\./, '') === location.hostname.replace(/^www\./, '');
+    return same ? location.origin : u.origin;
+  }
+  /* the entry Blogger returns for exactly this path (never a neighbouring post) */
+  function entryAt(base, kind, path){
+    return getJSON(base + '/feeds/' + kind + '/default?alt=json&path=' + path)
+      .then(function(d){
+        var en = ((d.feed || {}).entry || [])[0], it = en && toItem(en);
+        return it && pathOf(it.url) === path ? en : null;
+      })
+      .catch(function(){ return null; });
+  }
+  function loadLinked(url){
+    var u;
+    try { u = new URL(url, location.href); } catch(e){ return Promise.reject(new Error('bad url')); }
+    var path = u.pathname, key = 'lallink:' + u.host + path;
+    try {
+      var c = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if(c && Date.now() - c.t < LINK_CACHE_MS) return Promise.resolve(c.item);
+    } catch(e){}
+    var base = feedBase(u);
+    return entryAt(base, 'posts', path)
+      .then(function(en){ return en || entryAt(base, 'pages', path); })   /* /p/page.html links too */
+      .then(function(en){
+        var item = en && toItem(en);
+        if(!item) throw new Error('not found: ' + path);
+        if(!item.thumb && en.content && en.content.$t){                    /* no thumbnail: first image in the post */
+          var m = /<img[^>]+src=["']([^"']+)["']/i.exec(en.content.$t);
+          if(m) item.thumb = m[1].replace(/\/s\d+(-c)?\//, '/w640-h400-c/');
+        }
+        try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), item: item })); } catch(e){}
+        return item;
+      });
+  }
+  function kindOf(item){
+    for(var k in KINDS) if(item.cats.indexOf(k) !== -1) return KINDS[k];
+    return '';
+  }
+
+  function gen_link_block(urls, opts){
+    var o = opts || {};
+    var list = (typeof urls === 'string' ? urls.split(/[\s,]+/) : (urls || [])).filter(Boolean);
+    if(!list.length) return;
+    var root = null;
+    if(o.target) root = typeof o.target === 'string' ? document.querySelector(o.target) : o.target;
+    if(!root){
+      root = el('div');
+      var s = document.currentScript;
+      if(s && s.parentNode) s.parentNode.insertBefore(root, s.nextSibling);
+      else document.body.appendChild(root);
+    }
+    root.classList.add('lal-feed', 'lal-link-block');
+    root.innerHTML = '';
+    var grid = el('div', 'lal-feed-grid count-3-plus');
+    grid.appendChild(spinner());
+    root.appendChild(grid);
+
+    var cfg = { date: o.date !== false, newTab: !!o.newTab };
+    Promise.all(list.map(function(url){
+      return loadLinked(url).then(
+        function(item){ return { item: item }; },
+        function(e){ if(window.console) console.warn('gen_link_block:', url, e); return { url: url }; });
+    })).then(function(rs){
+      grid.innerHTML = '';
+      grid.className = 'lal-feed-grid ' + (rs.length === 1 ? 'count-1' : rs.length === 2 ? 'count-2' : 'count-3-plus');
+      rs.forEach(function(r, i){
+        var n;
+        if(r.item){
+          n = card(r.item, cfg, o.kicker != null ? o.kicker : kindOf(r.item));
+          n.style.setProperty('--d', (i * 45) + 'ms');
+        } else {
+          n = el('a', 'lal-link-fallback', r.url);
+          n.href = r.url;
+          if(cfg.newTab){ n.target = '_blank'; n.rel = 'noopener'; }
+        }
+        grid.appendChild(n);
+      });
+      requestAnimationFrame(function(){
+        grid.querySelectorAll('.lal-feed-card:not(.in)').forEach(function(c){ c.classList.add('in'); });
+      });
+    });
+    return root;
+  }
+  window.gen_link_block = gen_link_block;
+
+  function autoLinks(){
+    document.querySelectorAll('[data-lal-link]:not(.lal-link-block)').forEach(function(n){
+      gen_link_block(n.getAttribute('data-lal-link'), {
+        target: n,
+        kicker: n.hasAttribute('data-kicker') ? n.getAttribute('data-kicker') : undefined,
+        date: n.getAttribute('data-date') !== 'false',
+        newTab: n.getAttribute('data-new-tab') === 'true'
+      });
+    });
+  }
+
   function auto(){
     document.querySelectorAll('[data-lal-feed]:not(.lal-feed)').forEach(function(n){
       var ex = n.getAttribute('data-exclude'), ft = n.getAttribute('data-featured');
@@ -1442,7 +1571,7 @@ else initLalConsulting();
     io.observe(host);
   }
 
-  function ready(){ auto(); autoPage(); lazyBooking(); }
+  function ready(){ auto(); autoLinks(); autoPage(); lazyBooking(); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
   else ready();
 })();
