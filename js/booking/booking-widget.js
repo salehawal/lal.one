@@ -87,21 +87,7 @@
       return ask('https://api.country.is/')
         .catch(function () { return ask('https://get.geojs.io/v1/ip/country.json'); })
         .catch(function () { return localTz === 'Africa/Cairo' ? 'EG' : 'XX'; })
-        .then(function (c) { S.country = c === 'EG' ? 'EG' : 'XX'; })
-        .then(function () {
-          if (S.country !== 'EG') return;
-          // Today's rate straight from the source, so Egypt prices never depend on the script alone
-          return getJSON('https://open.er-api.com/v6/latest/USD')
-            .then(function (r) { if (r && r.rates && r.rates.EGP) S.rate = r.rates.EGP; })
-            .catch(function () {})
-            .then(function () {
-              if (S.rate) return;
-              return getJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json')
-                .then(function (r) { if (r && r.usd && r.usd.egp) S.rate = r.usd.egp; })
-                .catch(function () {});
-            })
-            .then(function () { console.log('[booking] country: ' + S.country + ', USD to EGP: ' + S.rate); });
-        });
+        .then(function (c) { S.country = c === 'EG' ? 'EG' : 'XX'; });
     }
 
     function priceText(t) {
@@ -163,6 +149,8 @@
         '.gmb-load,.gmb-done{text-align:center;padding:2.4rem 1rem;color:#475569}',
         '.gmb-done h3{margin:.4rem 0;font-size:1.4rem;color:#0f172a}',
         '.gmb-done p{margin:.4rem 0}',
+        '.gmb a.gmb-link,.gmb a.gmb-link:visited,.gmb a.gmb-link:hover{display:inline-block;margin-top:.6rem;background:#2563eb;color:#fff !important;text-decoration:none;font-weight:600;border-radius:999px;padding:.8rem 1.5rem}',
+        '.gmb a.gmb-link bdi,.gmb a.gmb-link:visited bdi{color:#fff !important}',
         '.gmb-link{display:inline-block;margin-top:.8rem;padding:.8rem 1.6rem;border-radius:999px;background:#2563eb;color:#fff;text-decoration:none;font-weight:600}',
         '.gmb-retry{margin-top:.8rem;font:inherit;cursor:pointer;color:#2563eb;background:none;border:0;text-decoration:underline}',
         '.gmb-dots span{display:inline-block;width:9px;height:9px;margin:0 3px;border-radius:50%;background:#2563eb;animation:gmbB 1.1s infinite ease-in-out}',
@@ -339,7 +327,7 @@
         '<p><strong>' + pair(t.title) + '</strong><br>' + esc(fmt(parseKey(dk), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) +
         ' · ' + esc(slot ? slot.label : '') + ' (' + pair('القاهرة | Cairo') + ')</p>' +
         '<p>' + bi('A calendar invite and confirmation were sent to', 'تم إرسال دعوة التقويم والتأكيد إلى') + ' <strong dir="ltr">' + esc(email) + '</strong></p>' +
-        (link ? '<a class="gmb-link" href="' + esc(link) + '" target="_blank" rel="noopener">' + bi('Open Google Meet link', 'فتح رابط Google Meet') + '</a>' : '') +
+        (link ? '<a class="gmb-link" href="' + esc(link) + '" target="_blank" rel="noopener">' + bi('Google Meet link', 'رابط Google Meet') + '</a>' : '') +
         '</div></div>';
       try { root.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
     }
@@ -348,7 +336,7 @@
     function applyData(res) {
       S.types = res.meetingTypes || [];
       S.avail = res.availability || {};
-      S.today = res.rangeStart; S.last = res.rangeEnd; S.rate = res.egpRate || S.rate || 0;
+      S.today = res.rangeStart; S.last = res.rangeEnd; S.rate = res.egpRate || 0; // one rate for page, email and invoice: the script's
       if (!S.typeId || !typeById(S.typeId)) S.typeId = S.types.length ? S.types[0].id : '';
       if (!S.dateKey || !slotsFor(S.typeId, S.dateKey).length) S.dateKey = firstDate(S.typeId);
       var base = S.dateKey ? parseKey(S.dateKey) : parseKey(S.today);
