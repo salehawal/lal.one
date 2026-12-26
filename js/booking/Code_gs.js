@@ -45,7 +45,7 @@ const CONFIG = {
   GOOGLE_MEET_LOGO_URL: 'https://fonts.gstatic.com/s/i/productlogos/meet_2020q4/v6/web-96dp/logo_meet_2020q4_color_2x_web_96dp.png',
   BRAND_NAME: 'Lal',
 
-  // Payments. Set priceUsd on each meeting type below (0 = free, no invoice).
+  // Payments. priceUsd = international, priceUsdEg = Egypt (both in USD; 0 = free).
   PAYPAL_EMAIL: 'saleh.awal@gmail.com',
   OTHER_PAYMENT_EG: '',                // e.g. 'InstaPay: name@instapay' (customers in Egypt)
   OTHER_PAYMENT: '',                   // other customers
@@ -75,8 +75,8 @@ const CONFIG = {
   // e.g. if you're available until 15:00, the last offered start time for a
   // 20-minute session is 14:40, never later.
   MEETING_TYPES: [
-    { id: 'discovery', title: '🔍 Discovery Meeting | اجتماع عام',   description: 'A quick intro chat to explore your requirements.',        durationMinutes: 20, priceUsd: 0 },
-    { id: 'consult',   title: '💡 Needs Assessment Session | تقييم الاحتياجات', description: 'A focused session to dig into your project needs.',      durationMinutes: 60, priceUsd: 0 }
+    { id: 'discovery', title: '🔍 Discovery Meeting | اجتماع عام',   description: 'A quick intro chat to explore your requirements.',        durationMinutes: 20, priceUsd: 0,  priceUsdEg: 0 },
+    { id: 'consult',   title: '💡 Needs Assessment Session | تقييم الاحتياجات', description: 'A focused session to dig into your project needs.',      durationMinutes: 60, priceUsd: 99, priceUsdEg: 20 }
   ]
 };
 
@@ -345,11 +345,12 @@ function paypalLink(no, title, usd) {
 
 // Returns null for free sessions, otherwise the invoice number, payment block and PDF.
 function createInvoice(type, body, dateLabel, timeLabel) {
-  if (!type.priceUsd) return null;
   const egypt = body.country === 'EG';
-  let amount = type.priceUsd + ' USD';
+  const usd = egypt ? type.priceUsdEg : type.priceUsd;
+  if (!usd) return null;
+  let amount = usd + ' USD';
   if (egypt) {
-    try { amount = Math.round(type.priceUsd * usdToEgp()) + ' EGP'; } catch (e) { console.error(e); }
+    try { amount = Math.round(usd * usdToEgp()) + ' EGP'; } catch (e) { console.error(e); }
   }
   const no = nextInvoiceNumber();
   const other = egypt ? CONFIG.OTHER_PAYMENT_EG : CONFIG.OTHER_PAYMENT;
@@ -357,8 +358,8 @@ function createInvoice(type, body, dateLabel, timeLabel) {
     '<div style="margin-top:22px;font-size:14px;color:#333;line-height:1.6;">' +
       '<div>Invoice | الفاتورة: <b>' + no + '</b></div>' +
       '<div>Amount | المبلغ: <b>' + amount + '</b></div>' +
-      '<p><a href="' + escapeHtml(paypalLink(no, type.title, type.priceUsd)) + '" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px;">Pay with PayPal | ادفع عبر PayPal</a></p>' +
-      (amount.indexOf('EGP') > 0 ? '<div>PayPal charges ' + type.priceUsd + ' USD | يتم الخصم بالدولار<br><a href="https://www.exchangerate-api.com">Rates by Exchange Rate API</a></div>' : '') +
+      '<p><a href="' + escapeHtml(paypalLink(no, type.title, usd)) + '" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px;">Pay with PayPal | ادفع عبر PayPal</a></p>' +
+      (amount.indexOf('EGP') > 0 ? '<div>PayPal charges ' + usd + ' USD | يتم الخصم بالدولار<br><a href="https://www.exchangerate-api.com">Rates by Exchange Rate API</a></div>' : '') +
       (other ? '<p>' + escapeHtml(other) + '</p>' : '') +
       '<p>Please pay before the meeting and quote the invoice number.<br><span dir="rtl">يرجى الدفع قبل الاجتماع مع ذكر رقم الفاتورة.</span></p>' +
     '</div>';

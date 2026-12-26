@@ -70,10 +70,11 @@
     }
 
     function priceText(t) {
-      if (t.priceUsd == null) return '';
-      if (!t.priceUsd) return 'Free | مجانًا';
-      if (S.country === 'EG' && S.rate) return Math.round(t.priceUsd * S.rate) + ' EGP | جنيه';
-      return t.priceUsd + ' USD | دولار';
+      var usd = S.country === 'EG' ? t.priceUsdEg : t.priceUsd;
+      if (usd == null) return '';
+      if (!usd) return 'Free | مجانًا';
+      if (S.country === 'EG' && S.rate) return Math.round(usd * S.rate) + ' EGP | جنيه';
+      return usd + ' USD | دولار';
     }
 
     /* ---------- styles ---------- */
