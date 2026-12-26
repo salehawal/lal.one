@@ -31,7 +31,7 @@
     var localTz = '';
     try { localTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
 
-    var S = { types: [], avail: {}, today: '', last: '', typeId: '', dateKey: '', slotISO: '', year: 0, month: 0, busy: false };
+    var S = { types: [], avail: {}, today: '', last: '', typeId: '', dateKey: '', slotISO: '', year: 0, month: 0, busy: false, rate: 0, country: localTz === 'Africa/Cairo' ? 'EG' : 'XX' };
 
     /* ---------- helpers ---------- */
     function esc(s) {
@@ -67,6 +67,13 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids CORS preflight on Apps Script
         body: JSON.stringify(body)
       }).then(function (r) { return r.json(); });
+    }
+
+    function priceText(t) {
+      if (t.priceUsd == null) return '';
+      if (!t.priceUsd) return 'Free | مجانًا';
+      if (S.country === 'EG' && S.rate) return Math.round(t.priceUsd * S.rate) + ' EGP | جنيه';
+      return t.priceUsd + ' USD | دولار';
     }
 
     /* ---------- styles ---------- */
@@ -109,7 +116,7 @@
         '.gmb-sum.dim{color:#64748b}',
         '.gmb-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}',
         '.gmb-form label{display:block;font-size:.76rem;font-weight:600;color:#475569;margin-bottom:.25rem}',
-        '.gmb-form input{width:100%;font:inherit;font-size:16px;padding:.7rem .9rem;border:1.5px solid #dbe4f5;border-radius:.8rem;outline:none;background:#fff;color:#0f172a}',
+        '.gmb-form input,.gmb-form select{width:100%;font:inherit;font-size:16px;padding:.7rem .9rem;border:1.5px solid #dbe4f5;border-radius:.8rem;outline:none;background:#fff;color:#0f172a}',
         '.gmb-form input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.14)}',
         '.gmb-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}',
         '.gmb-submit{grid-column:1/-1;margin-top:.3rem;font:inherit;font-size:1rem;font-weight:600;cursor:pointer;border:0;border-radius:999px;background:#2563eb;color:#fff;padding:.9rem 1.6rem;transition:background .2s,transform .2s,opacity .2s}',
@@ -163,6 +170,8 @@
             '<div><label for="gmb-email">' + bi('Email', 'البريد الإلكتروني') + '</label><input id="gmb-email" name="email" type="email" autocomplete="email" inputmode="email" dir="ltr" maxlength="120"></div>' +
             '<div><label for="gmb-phone">' + bi('Phone', 'الهاتف') + '</label><input id="gmb-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" maxlength="30"></div>' +
             '<div class="gmb-hp" aria-hidden="true"><label>Website<input id="gmb-website" name="website" type="text" tabindex="-1" autocomplete="off"></label></div>' +
+            '<div><label for="gmb-country">' + bi('Country', 'البلد') + '</label><select id="gmb-country"><option value="EG"' + (S.country === 'EG' ? ' selected' : '') + '>Egypt | مصر</option><option value="XX"' + (S.country === 'EG' ? '' : ' selected') + '>Outside Egypt | خارج مصر</option></select>' +
+              (S.rate ? '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="font-size:.7rem">Rates by Exchange Rate API</a>' : '') + '</div>' +
             '<button type="button" class="gmb-submit" id="gmb-submit" data-a="submit" disabled>' + bi('Confirm booking', 'تأكيد الحجز') + '</button>' +
           '</div>' +
           '<p class="gmb-msg" id="gmb-msg" role="alert" aria-live="assertive"></p>' +
@@ -174,7 +183,7 @@
       var h = '';
       S.types.forEach(function (t) {
         h += '<button type="button" class="gmb-type" role="radio" aria-checked="' + (t.id === S.typeId) + '" data-a="type" data-id="' + esc(t.id) + '">' +
-          '<b>' + esc(t.title) + '</b><span>' + esc(t.durationMinutes) + ' min · ' + esc(t.durationMinutes) + ' دقيقة</span></button>';
+          '<b>' + esc(t.title) + '</b><span>' + esc(t.durationMinutes) + ' min · ' + esc(t.durationMinutes) + ' دقيقة · ' + esc(priceText(t)) + '</span></button>';
       });
       document.getElementById('gmb-types').innerHTML = h;
       var t = typeById(S.typeId);
@@ -268,7 +277,7 @@
       var slot = slotsFor(S.typeId, dk).filter(function (s) { return s.startISO === iso; })[0];
 
       var p = trap ? Promise.resolve({ ok: true, meetLink: '' }) /* bots: pretend, send nothing */ :
-        postJSON(api, { action: 'book', typeId: S.typeId, startISO: iso, name: name, email: email, phone: phone, website: trap });
+        postJSON(api, { action: 'book', typeId: S.typeId, startISO: iso, name: name, email: email, phone: phone, website: trap, country: S.country });
       p.then(function (res) {
         S.busy = false;
         if (res && res.ok) { done(t, dk, slot, email, res.meetLink); return; }
@@ -304,7 +313,7 @@
     function applyData(res) {
       S.types = res.meetingTypes || [];
       S.avail = res.availability || {};
-      S.today = res.rangeStart; S.last = res.rangeEnd;
+      S.today = res.rangeStart; S.last = res.rangeEnd; S.rate = res.egpRate || 0;
       if (!S.typeId || !typeById(S.typeId)) S.typeId = S.types.length ? S.types[0].id : '';
       if (!S.dateKey || !slotsFor(S.typeId, S.dateKey).length) S.dateKey = firstDate(S.typeId);
       var base = S.dateKey ? parseKey(S.dateKey) : parseKey(S.today);
@@ -335,6 +344,9 @@
       else if (a === 'next') { S.month++; if (S.month > 11) { S.month = 0; S.year++; } drawCal(); }
       else if (a === 'submit') submit();
       else if (a === 'retry') load();
+    });
+    root.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'gmb-country') { S.country = e.target.value; drawTypes(); }
     });
     root.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && e.target.closest('#gmb-form')) { e.preventDefault(); submit(); }

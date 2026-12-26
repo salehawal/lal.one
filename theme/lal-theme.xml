@@ -121,105 +121,105 @@
 <Variable name="transpBlack" description="Transparent background (black)" type="color" default="rgba(0, 0, 0, 0.87)" hideEditor="true" value="rgba(0, 0, 0, 0.87)"/>
 
 <Group description="Body">
-  <Variable name="body.background.color" description="Body background color" type="color" default="#f7f7f7"  value="#f7f7f7"/>
-  <Variable name="body.background" description="Background" type="background" color="#f7f7f7" default="$(color) none repeat scroll top left"  value="$(color) none repeat scroll top left"/>
-  <Variable name="body.text.font" description="Font" type="font" default="$(generalFont)"  value="400 16px Ubuntu, sans-serif"/>
-  <Variable name="body.text.color" description="Color" type="color" default="#000000"  value="#000000"/>
-  <Variable name="body.link.color" description="Link color" type="color" default="$(keycolor)"  value="#8abc0d"/>
-  <Variable name="body.link.visited.color" description="Visited Link Color" type="color" default="$(body.link.color)"  value="#8abc0d"/>
-  <Variable name="body.link.hover.color" description="Link Hover Color" type="color" default="$(body.link.color)"  value="#8abc0d"/>
-  <Variable name="body.button.font" description="Button font" type="font" default="$(textButtonFont)"  value="500 12px Ubuntu, sans-serif"/>
-  <Variable name="body.button.color" description="Button color" type="color" default="$(keycolor)"  value="#8abc0d"/>
+  <Variable name="body.background.color" description="Body background color" type="color" default="#f7f7f7" value="#f7f7f7"/>
+  <Variable name="body.background" description="Background" type="background" color="#f7f7f7" default="$(color) none repeat scroll top left" value="$(color) none repeat scroll top left"/>
+  <Variable name="body.text.font" description="Font" type="font" default="$(generalFont)" value="400 16px Ubuntu, sans-serif"/>
+  <Variable name="body.text.color" description="Color" type="color" default="#000000" value="#000000"/>
+  <Variable name="body.link.color" description="Link color" type="color" default="$(keycolor)" value="#8abc0d"/>
+  <Variable name="body.link.visited.color" description="Visited Link Color" type="color" default="$(body.link.color)" value="#8abc0d"/>
+  <Variable name="body.link.hover.color" description="Link Hover Color" type="color" default="$(body.link.color)" value="#8abc0d"/>
+  <Variable name="body.button.font" description="Button font" type="font" default="$(textButtonFont)" value="500 12px Ubuntu, sans-serif"/>
+  <Variable name="body.button.color" description="Button color" type="color" default="$(keycolor)" value="#8abc0d"/>
 </Group>
 
 <Group description="Blog title" selector="div.widget.Header">
-  <Variable name="blog.title.font" description="Title Font" type="font" default="$(blogTitleFont)"  value="500 62px Ubuntu, sans-serif"/>
-  <Variable name="blog.collapsed.title.font" description="Collapsed title font" type="font" default="$(blogCollapsedTitleFont)"  value="500 36px Ubuntu, sans-serif"/>
-  <Variable name="blog.collapsed.title.color" description="Collapsed title color" type="color" default="$(blog.title.color)"  value="#1f1f1f"/>
-  <Variable name="blog.title.color" description="Title color" type="color" default="#1f1f1f"  value="#1f1f1f"/>
-  <Variable name="header.background.color" description="Header bar color" type="color" default="#efefef"  value="#efefef"/>
-  <Variable name="header.icons.color" description="Header icons color" type="color" default="$(keycolor)"  value="#8abc0d"/>
-  <Variable name="header.separator.color" description="Header separator color" type="color" default="rgba(0, 0, 0, 0.3)"  value="rgba(0, 0, 0, 0.3)"/>
-  <Variable name="blog.description.font" description="Description font" type="font" default="$(blogDescriptionFont)"  value="italic 300 14px Merriweather, Georgia, serif"/>
-  <Variable name="blog.description.color" description="Description Color" type="color" default="#1f1f1f"  value="#1f1f1f"/>
+  <Variable name="blog.title.font" description="Title Font" type="font" default="$(blogTitleFont)" value="500 62px Ubuntu, sans-serif"/>
+  <Variable name="blog.collapsed.title.font" description="Collapsed title font" type="font" default="$(blogCollapsedTitleFont)" value="500 36px Ubuntu, sans-serif"/>
+  <Variable name="blog.collapsed.title.color" description="Collapsed title color" type="color" default="$(blog.title.color)" value="#1f1f1f"/>
+  <Variable name="blog.title.color" description="Title color" type="color" default="#1f1f1f" value="#1f1f1f"/>
+  <Variable name="header.background.color" description="Header bar color" type="color" default="#efefef" value="#efefef"/>
+  <Variable name="header.icons.color" description="Header icons color" type="color" default="$(keycolor)" value="#8abc0d"/>
+  <Variable name="header.separator.color" description="Header separator color" type="color" default="rgba(0, 0, 0, 0.3)" value="rgba(0, 0, 0, 0.3)"/>
+  <Variable name="blog.description.font" description="Description font" type="font" default="$(blogDescriptionFont)" value="italic 300 14px Merriweather, Georgia, serif"/>
+  <Variable name="blog.description.color" description="Description Color" type="color" default="#1f1f1f" value="#1f1f1f"/>
 </Group>
 
 <Group description="Tabs" selector="div.widget.PageList">
-  <Variable name="tabs.text.font" description="Font" type="font" default="$(headerItemFont)"  value="700 12px Ubuntu, sans-serif"/>
-  <Variable name="tabs.text.color" description="Text color" type="color" default="$(keycolor)"  value="#8abc0d"/>
-  <Variable name="tabs.selected.color" description="Selected color" type="color" default="$(tabs.text.color)"  value="#8abc0d"/>
-  <Variable name="tabs.background.color" description="Tabs background color" type="color" default="#fff"  value="#ffffff"/>
+  <Variable name="tabs.text.font" description="Font" type="font" default="$(headerItemFont)" value="700 12px Ubuntu, sans-serif"/>
+  <Variable name="tabs.text.color" description="Text color" type="color" default="$(keycolor)" value="#8abc0d"/>
+  <Variable name="tabs.selected.color" description="Selected color" type="color" default="$(tabs.text.color)" value="#8abc0d"/>
+  <Variable name="tabs.background.color" description="Tabs background color" type="color" default="#fff" value="#ffffff"/>
 </Group>
 
 <Group description="Posts" selector="div.widget.Blog">
-  <Variable name="posts.background.color" description="Post background color" type="color" default="#fff"  value="#ffffff"/>
-  <Variable name="posts.title.color" description="Post title color" type="color" default="#212121"  value="#212121"/>
-  <Variable name="posts.title.font" description="Post title font" type="font" default="$(titleFont)"  value="500 24px Ubuntu, sans-serif"/>
-  <Variable name="posts.byline.color" description="Post byline color" type="color" default="#757575"  value="#757575"/>
-  <Variable name="posts.byline.font" description="Post byline font" type="font" default="$(bylineFont)"  value="italic 400 12px Merriweather, Georgia, serif"/>
-  <Variable name="posts.text.font" description="Post text font" type="font" default="$(bodyFont)"  value="400 16px Merriweather, Georgia, serif"/>
-  <Variable name="posts.text.color" description="Post text color" type="color" default="$(body.text.color)"  value="#000000"/>
-  <Variable name="posts.text.lineHeight" description="Post text line height" min="10px" max="60px" type="length" default="$(bodyLineHeight)"  value="32px"/>
-  <Variable name="posts.snippet.text.font" description="Post snippet text font" type="font" default="$(bodyFontSmall)"  value="400 14px Merriweather, Georgia, serif"/>
-  <Variable name="posts.snippet.text.lineHeight" description="Post snippet text line height" min="10px" max="60px" type="length" default="$(bodyLineHeightSmall)"  value="24px"/>
-  <Variable name="posts.link.color" description="Post link color" type="color" default="$(body.link.color)"  value="#8abc0d"/>
-  <Variable name="posts.icons.color" description="Post icons color" type="color" default="$(posts.link.color)"  value="#8abc0d"/>
-  <Variable name="posts.border.radius" description="Post border radius" type="length" default="0px" min="0px" max="32px"  value="0px"/>
-  <Variable name="postFilter.background.color" description="Filter background color" type="color" default="$(keycolor)"  value="#8abc0d"/>
-  <Variable name="postFilter.message.font" description="Filter text font" type="font" default="$(postFilterFont)"  value="italic 400 18px Merriweather, Georgia, serif"/>
-  <Variable name="postFilter.message.color" description="Filter text color" type="color" default="$(posts.background.color)"  value="#ffffff"/>
-  <Variable name="postFilter.message.link.color" description="Filter keyword color" type="color" default="$(postFilter.message.color)"  value="#ffffff"/>
-  <Variable name="labels.font" description="Label font size" type="font" default="$(labelsFont)"  value="500 10.5px Ubuntu, sans-serif"/>
+  <Variable name="posts.background.color" description="Post background color" type="color" default="#fff" value="#ffffff"/>
+  <Variable name="posts.title.color" description="Post title color" type="color" default="#212121" value="#212121"/>
+  <Variable name="posts.title.font" description="Post title font" type="font" default="$(titleFont)" value="500 24px Ubuntu, sans-serif"/>
+  <Variable name="posts.byline.color" description="Post byline color" type="color" default="#757575" value="#757575"/>
+  <Variable name="posts.byline.font" description="Post byline font" type="font" default="$(bylineFont)" value="italic 400 12px Merriweather, Georgia, serif"/>
+  <Variable name="posts.text.font" description="Post text font" type="font" default="$(bodyFont)" value="400 16px Merriweather, Georgia, serif"/>
+  <Variable name="posts.text.color" description="Post text color" type="color" default="$(body.text.color)" value="#000000"/>
+  <Variable name="posts.text.lineHeight" description="Post text line height" min="10px" max="60px" type="length" default="$(bodyLineHeight)" value="32px"/>
+  <Variable name="posts.snippet.text.font" description="Post snippet text font" type="font" default="$(bodyFontSmall)" value="400 14px Merriweather, Georgia, serif"/>
+  <Variable name="posts.snippet.text.lineHeight" description="Post snippet text line height" min="10px" max="60px" type="length" default="$(bodyLineHeightSmall)" value="24px"/>
+  <Variable name="posts.link.color" description="Post link color" type="color" default="$(body.link.color)" value="#8abc0d"/>
+  <Variable name="posts.icons.color" description="Post icons color" type="color" default="$(posts.link.color)" value="#8abc0d"/>
+  <Variable name="posts.border.radius" description="Post border radius" type="length" default="0px" min="0px" max="32px" value="0px"/>
+  <Variable name="postFilter.background.color" description="Filter background color" type="color" default="$(keycolor)" value="#8abc0d"/>
+  <Variable name="postFilter.message.font" description="Filter text font" type="font" default="$(postFilterFont)" value="italic 400 18px Merriweather, Georgia, serif"/>
+  <Variable name="postFilter.message.color" description="Filter text color" type="color" default="$(posts.background.color)" value="#ffffff"/>
+  <Variable name="postFilter.message.link.color" description="Filter keyword color" type="color" default="$(postFilter.message.color)" value="#ffffff"/>
+  <Variable name="labels.font" description="Label font size" type="font" default="$(labelsFont)" value="500 10.5px Ubuntu, sans-serif"/>
 </Group>
 
 <Group description="Sharing" selector=".sharing">
-  <Variable name="sharing.background.color" description="Sharing background color" type="color" default="$(posts.background.color)"  value="#ffffff"/>
-  <Variable name="sharing.text.font" description="Sharing text font" type="font" default="$(sharingFont)"  value="400 14px Ubuntu, sans-serif"/>
-  <Variable name="sharing.text.color" description="Sharing text color" type="color" default="$(posts.text.color)"  value="#000000"/>
-  <Variable name="sharing.icons.color" description="Sharing icons color" type="color" default="$(posts.icons.color)"  value="#8abc0d"/>
+  <Variable name="sharing.background.color" description="Sharing background color" type="color" default="$(posts.background.color)" value="#ffffff"/>
+  <Variable name="sharing.text.font" description="Sharing text font" type="font" default="$(sharingFont)" value="400 14px Ubuntu, sans-serif"/>
+  <Variable name="sharing.text.color" description="Sharing text color" type="color" default="$(posts.text.color)" value="#000000"/>
+  <Variable name="sharing.icons.color" description="Sharing icons color" type="color" default="$(posts.icons.color)" value="#8abc0d"/>
 </Group>
 
 <Group description="Blockquotes">
-  <Variable name="blockquote.color" description="Blockquote color" type="color" default="#424242"  value="#424242"/>
-  <Variable name="blockquote.font" description="Blockquote font" type="font" default="$(body.text.font)"  value="400 16px Ubuntu, sans-serif"/>
+  <Variable name="blockquote.color" description="Blockquote color" type="color" default="#424242" value="#424242"/>
+  <Variable name="blockquote.font" description="Blockquote font" type="font" default="$(body.text.font)" value="400 16px Ubuntu, sans-serif"/>
 </Group>
 
 <Group description="Pictures">
-  <Variable name="picture.caption.text.color" description="Caption text color" type="color" default="#424242"  value="#424242"/>
-  <Variable name="picture.caption.font" description="Caption font" type="font" default="$(body.text.font)"  value="400 16px Ubuntu, sans-serif"/>
+  <Variable name="picture.caption.text.color" description="Caption text color" type="color" default="#424242" value="#424242"/>
+  <Variable name="picture.caption.font" description="Caption font" type="font" default="$(body.text.font)" value="400 16px Ubuntu, sans-serif"/>
 </Group>
 
 <Group description="Sidebar" selector="div.sidebar_feed">
-  <Variable name="sidebar.background.color" description="Background color" type="color" default="$(body.background.color)"  value="#f7f7f7"/>
-  <Variable name="sidebar.separator.color" description="Separator color" type="color" default="rgba(0, 0, 0, 0.12)"  value="rgba(0, 0, 0, 0.12)"/>
-  <Variable name="widget.title.font" description="Gadget title font" type="font" default="$(sidebarTitleFont)"  value="500 16px Ubuntu, sans-serif"/>
-  <Variable name="widget.title.color" description="Gadget title color" type="color" default="$(body.text.color)"  value="#000000"/>
-  <Variable name="sidebar.icons.color" description="Sidebar icons color" type="color" default="$(keycolor)"  value="#8abc0d"/>
-  <Variable name="sidebar.link.font" description="Link font" type="font" default="$(sidebarLinkFont)"  value="400 14px Merriweather, Georgia, serif"/>
-  <Variable name="sidebar.link.color" description="Link color" type="color" default="$(keycolor)"  value="#8abc0d"/>
-  <Variable name="sidebar.posts.title.font" description="Post title font" type="font" default="$(sidebarPostTitleFont)"  value="500 14px Ubuntu, sans-serif"/>
-  <Variable name="sidebar.posts.text.font" description="Post text font" type="font" default="$(sidebarPostFont)"  value="italic 400 14px Merriweather, Georgia, serif"/>
-  <Variable name="sidebar.posts.text.color" description="Post text color" type="color" default="#535353"  value="#535353"/>
+  <Variable name="sidebar.background.color" description="Background color" type="color" default="$(body.background.color)" value="#f7f7f7"/>
+  <Variable name="sidebar.separator.color" description="Separator color" type="color" default="rgba(0, 0, 0, 0.12)" value="rgba(0, 0, 0, 0.12)"/>
+  <Variable name="widget.title.font" description="Gadget title font" type="font" default="$(sidebarTitleFont)" value="500 16px Ubuntu, sans-serif"/>
+  <Variable name="widget.title.color" description="Gadget title color" type="color" default="$(body.text.color)" value="#000000"/>
+  <Variable name="sidebar.icons.color" description="Sidebar icons color" type="color" default="$(keycolor)" value="#8abc0d"/>
+  <Variable name="sidebar.link.font" description="Link font" type="font" default="$(sidebarLinkFont)" value="400 14px Merriweather, Georgia, serif"/>
+  <Variable name="sidebar.link.color" description="Link color" type="color" default="$(keycolor)" value="#8abc0d"/>
+  <Variable name="sidebar.posts.title.font" description="Post title font" type="font" default="$(sidebarPostTitleFont)" value="500 14px Ubuntu, sans-serif"/>
+  <Variable name="sidebar.posts.text.font" description="Post text font" type="font" default="$(sidebarPostFont)" value="italic 400 14px Merriweather, Georgia, serif"/>
+  <Variable name="sidebar.posts.text.color" description="Post text color" type="color" default="#535353" value="#535353"/>
 </Group>
 
 <Group description="Search bar" selector="div.search">
-  <Variable name="search.text.color" description="Text color" type="color" default="$(offBlack)"  value="#1f1f1f"/>
-  <Variable name="search.icon.color" description="Icon color" type="color" default="rgba(0, 0, 0, 0.38)"  value="rgba(0, 0, 0, 0.38)"/>
-  <Variable name="search.font" description="Text font" type="font" default="$(searchFont)"  value="400 16px Merriweather, Georgia, serif"/>
-  <Variable name="search.placeholder.font" description="Placeholder text font" type="font" default="$(searchPlaceholderFont)"  value="italic 400 15px Merriweather, Georgia, serif"/>
-  <Variable name="search.placeholder.color" description="Placeholder text color" type="color" default="rgba(0, 0, 0, 0.38)"  value="rgba(0, 0, 0, 0.38)"/>
-  <Variable name="search.background.color" description="Background color" type="color" default="rgba(0, 0, 0, 0.03)"  value="rgba(0, 0, 0, 0.03)"/>
+  <Variable name="search.text.color" description="Text color" type="color" default="$(offBlack)" value="#1f1f1f"/>
+  <Variable name="search.icon.color" description="Icon color" type="color" default="rgba(0, 0, 0, 0.38)" value="rgba(0, 0, 0, 0.38)"/>
+  <Variable name="search.font" description="Text font" type="font" default="$(searchFont)" value="400 16px Merriweather, Georgia, serif"/>
+  <Variable name="search.placeholder.font" description="Placeholder text font" type="font" default="$(searchPlaceholderFont)" value="italic 400 15px Merriweather, Georgia, serif"/>
+  <Variable name="search.placeholder.color" description="Placeholder text color" type="color" default="rgba(0, 0, 0, 0.38)" value="rgba(0, 0, 0, 0.38)"/>
+  <Variable name="search.background.color" description="Background color" type="color" default="rgba(0, 0, 0, 0.03)" value="rgba(0, 0, 0, 0.03)"/>
 </Group>
 
 <Group description="Attribution" selector=".widget.Attribution">
-  <Variable name="attribution.text.color" description="Attribution text color" type="color" default="$(body.text.color)"  value="#000000"/>
-  <Variable name="attribution.link.color" description="Attribution link color" type="color" default="$(body.link.color)"  value="#8abc0d"/>
-  <Variable name="attribution.icon.color" description="Attribution icon color" type="color" default="#757575" hideEditor="true"  value="#757575"/>
+  <Variable name="attribution.text.color" description="Attribution text color" type="color" default="$(body.text.color)" value="#000000"/>
+  <Variable name="attribution.link.color" description="Attribution link color" type="color" default="$(body.link.color)" value="#8abc0d"/>
+  <Variable name="attribution.icon.color" description="Attribution icon color" type="color" default="#757575" hideEditor="true" value="#757575"/>
 </Group>
 
 <Group description="Widths">
-  <Variable name="sidebar.width" description="Sidebar width" type="length" min="100px" max="1000px" default="280px"  value="280px"/>
-  <Variable name="posts.width.stream" description="Post width (stream)" type="length" min="100px" max="1000px" default="385px"  value="385px"/>
+  <Variable name="sidebar.width" description="Sidebar width" type="length" min="100px" max="1000px" default="280px" value="280px"/>
+  <Variable name="posts.width.stream" description="Post width (stream)" type="length" min="100px" max="1000px" default="385px" value="385px"/>
 </Group>
 */
 /*!************************************************
@@ -3250,24 +3250,45 @@ display:none
     <b:include data='blog' name='google-analytics'/>
 
     <script src='https://salehawal.github.io/lal/js/clipboard.min.js'/>
-    <script defer='defer' src='https://salehawal.github.io/lal/js/main.js' type='text/javascript'/>
+    <script src='https://salehawal.github.io/lal/js/main.js?v=7' type='text/javascript'/>
     <meta content='width=device-width, initial-scale=1' name='viewport'/>
   
     <!-- Cairo is the default font (per LAL design). -->
     <link href='https://fonts.gstatic.com' rel='preconnect'/>
     <link href='https://fonts.googleapis.com' rel='preconnect'/>
     <link href='https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap' rel='stylesheet'/>
+    <link href='https://salehawal.github.io/lal/main.css?v=8' rel='stylesheet' type='text/css'/>
+    <b:if cond='data:view.isHomepage'>
+    <!-- Organization data: tells search engines who we are and what we do -->
+    <script type='application/ld+json'><![CDATA[
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfessionalService",
+      "name": "LAL Consultancy",
+      "alternateName": "لال للاستشارات",
+      "url": "https://www.lal.one/",
+      "logo": "https://salehawal.github.io/img/lal.png",
+      "slogan": "Technical clarity for better technology decisions",
+      "description": "Technical consultancy: we identify needs, define requirements, align the technical direction and support development when needed.",
+      "knowsLanguage": ["en", "ar"],
+      "sameAs": ["https://www.linkedin.com/company/lal-c/"]
+    }
+    ]]></script>
+    </b:if>
   </head>
 
   <body>
     <b:class cond='data:view.isPreview' name='preview'/>
     <b:class cond='data:view.isMultipleItems' name='feed-view'/>
     <b:class cond='data:view.isSingleItem' name='item-view'/>
+    <b:class cond='data:view.isHomepage' name='home-view'/>
+    <b:class cond='data:view.isPage' name='static-page'/>
     <b:class cond='data:view.isArchive' name='archive-view'/>
     <b:class cond='data:view.isLabelSearch' name='label-view'/>
     <b:class cond='data:view.isSearch and !data:view.isLabelSearch' name='search-view'/>
     <b:class cond='data:view.isError' name='error-view'/>
     <b:class name='version-1-4-0'/>
+
 
     <canvas aria-hidden='true' id='matrix'/>
     <div aria-hidden='true' class='progress' id='progress'/>
@@ -3302,7 +3323,7 @@ display:none
 <b:section id='page_list_top' name='Page List (Top)' showaddelement='false'>
   <b:widget id='PageList1' locked='true' title='' type='PageList' version='2' visible='true'>
     <b:widget-settings>
-      <b:widget-setting name='pageListJson'><![CDATA[{"3602106628248014835":{"href":"https://www.lal.one/p/research.html","position":1,"title":"Research | بحث"},"8371712465034978534":{"href":"https://www.lal.one/p/products.html","position":0,"title":"Products | منتجات"},"1848182652585807312":{"href":"https://www.lal.one/p/partners.html","position":2,"title":"partners | شركائنا"},"876819357178330105":{"href":"https://www.lal.one/p/aboutus.html","position":3,"title":"about | عنا"}}]]></b:widget-setting>
+      <b:widget-setting name='pageListJson'><![CDATA[{"3602106628248014835":{"href":"https://www.lal.one/p/research.html","position":1,"title":"Research | بحث"},"1848182652585807312":{"href":"https://www.lal.one/p/partners.html","position":2,"title":"Partners | شركائنا"},"876819357178330105":{"href":"https://www.lal.one/p/aboutus.html","position":0,"title":"About | عنا"}}]]></b:widget-setting>
       <b:widget-setting name='homeTitle'>Home</b:widget-setting>
     </b:widget-settings>
     <b:includable id='main'>
@@ -3310,10 +3331,13 @@ display:none
     </b:includable>
     <b:includable id='content'>
       <ul class='nav-menu' id='navMenu'>
-        <li><a class='nav-link' data-spy='top' expr:href='data:blog.homepageUrl'>Home</a></li>
-        <b:loop values='data:links' var='link'>
-          <li><a class='nav-link' expr:href='data:link.href'><data:link.title/></a></li>
-        </b:loop>
+        <li><a class='nav-link' data-spy='top' expr:href='data:blog.homepageUrl'>Home | الرئيسية</a></li>
+        <li><a class='nav-link' href='https://www.lal.one/p/aboutus.html'>About | عنا</a></li>
+        <li><a class='nav-link' href='https://www.lal.one/p/research.html'>Research | بحث</a></li>
+        <li><a class='nav-link' href='https://www.lal.one/p/projects.html'>Projects | المشاريع</a></li>
+        <li><a class='nav-link' href='https://www.lal.one/p/products.html'>Products | المنتجات</a></li>
+        <li><a class='nav-link' href='https://www.lal.one/p/partners.html'>Partners | شركائنا</a></li>
+          <li class='nav-cta'><a class='nav-link' href='/#book'>Book Now | احجز</a></li>
       </ul>
     </b:includable>
     <b:includable id='overflowButton'>
@@ -3356,19 +3380,22 @@ display:none
       <b:include cond='data:imagePlacement in {&quot;REPLACE&quot;, &quot;BEFORE_DESCRIPTION&quot;}' name='image'/>
       <b:include cond='data:imagePlacement not in {&quot;REPLACE&quot;, &quot;BEFORE_DESCRIPTION&quot;}' name='title'/>
       <b:include cond='data:imagePlacement != &quot;REPLACE&quot;' name='description'/>
+      <b:include cond='data:shrinkToFit and data:imagePlacement != &quot;BEHIND&quot;' name='shrinkToFitStyle'/>
     </div>
     <b:include cond='data:imagePlacement == &quot;BEHIND&quot;' name='behindImageStyle'/>
   </b:includable>
                       <b:includable id='behindImageStyle'>
     <b:if cond='data:sourceUrl'>
       <b:include cond='data:this.image' data='{                    image: data:this.image,                    selector: &quot;.header-widget&quot;                  }' name='responsiveImageStyle'/>
+      <b:with value='data:shrinkToFit ? &quot;100%&quot; : &quot;cover&quot;' var='backgroundSize'>
       <style type='text/css'>
         .header-widget {
           background-position: <data:blog.locale.languageAlignment/>;
           background-repeat: no-repeat;
-          background-size: cover;
+          background-size: <data:backgroundSize/>;
         }
       </style>
+      </b:with>
     </b:if>
   </b:includable>
                       <b:includable id='description'>
@@ -3380,6 +3407,15 @@ display:none
           <!-- If we are replacing the title, force it to render anyway, and it'll be hidden in CSS. -->
           <b:include cond='data:this.imagePlacement == &quot;REPLACE&quot;' name='title'/>
         </b:includable>
+                      <b:includable id='shrinkToFitStyle'>
+    <style type='text/css'>
+      .header-widget-img-shrink-to-fit {
+        max-width: 100%;
+        height: auto;
+        object-fit: scale-down;
+      }
+    </style>
+  </b:includable>
                       <b:includable id='title'>
           <div>
             <b:class cond='data:this.imagePlacement == &quot;REPLACE&quot;' name='replaced'/>
@@ -3435,97 +3471,131 @@ display:none
 
               </div>
 
-            <link href='https://salehawal.github.io/lal/main.css' rel='stylesheet' type='text/css'/>
             </header>
 <!-- Mobile menu links are built from #navMenu (the PageList widget) by the script below. -->
 <div class='mobile-menu' id='mobileMenu'/>
+<!-- LAL top line: start -->
+<style>
+  .lal-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 4px 16px; position: relative; z-index: 1;
+    margin: 0; padding: calc(104px + var(--lal-shift)) 16px 4px; background: none;
+    color: #102a56; font-size: clamp(1.1rem, 1.75vw, 1.4rem);
+    font-weight: 700; line-height: 1.5; text-align: center;
+  }
+  .lal-strip bdi { color: #2563eb; white-space: nowrap; }
+  :root { --lal-shift: 14px; }
+  .lal-hero { padding-top: 0; }
+  .item-view .lal-strip { padding-top: calc(13px + var(--lal-shift)); }
+  .lal-hero .lal-consulting-section { margin-top: 0; }
+</style>
+<h2 class='lal-strip' dir='ltr'>
+  <span lang='en'>Discover Authentic Needs &amp; Requirements Clarity</span>
+  <bdi dir='ltr'>(E ق 💎 T ص)</bdi>
+  <span dir='rtl' lang='ar'>اكتشف الاحتياجات الأصيلة والمتطلبات بوضوح تام</span>
+</h2>
+<!-- LAL top line: end -->
 
-<!-- ===== Big centered logo + booking link ===== -->
-
+<b:if cond='data:view.isHomepage'>
+<!-- ===== HOME: about + the 5 "what we do" slides (centered carousel with arrows and dots) ===== -->
 <section class='lal-hero' id='top'>
   <div class='hero-inner'>
-    <div class='hero-text'>
-      <a class='btn-book' href='http://meet.lal.one' rel='noopener'>
-        <span class='ic'><svg aria-hidden='true' fill='none' height='1em' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24' width='1em' xmlns='http://www.w3.org/2000/svg'><rect height='18' rx='2' ry='2' width='18' x='3' y='4'/><line x1='16' x2='16' y1='2' y2='6'/><line x1='8' x2='8' y1='2' y2='6'/><line x1='3' x2='21' y1='10' y2='10'/></svg></span>
-        <span>Book Now</span>
-        <span class='ar'>احجز الآن</span>
-      </a>
-      
-<section aria-label='Technical Consulting' class='lal-consulting-section' id='lal-consulting'>
-  <div class='lal-consulting-slider'>
-    <div class='lal-consulting-track' id='lalConsultingTrack'>
-
-      <article class='lal-consulting-slide'>
-        <div class='lal-consulting-kicker'>01 &#183; Consulting</div>
-        <h2>Make Better Decisions Before You Build</h2>
-        <div class='lal-consulting-ar' dir='rtl' lang='ar'>اتخذ قرارات أفضل قبل أن تبدأ البناء</div>
-        <p>A technical consultant brings experience and an outside perspective to help you avoid costly mistakes and choose the right direction.</p>
-        <p class='lal-consulting-ar lal-consulting-copy' dir='rtl' lang='ar'>يقدم المستشار التقني خبرته ورؤية مستقلة تساعدك على تجنب الأخطاء المكلفة واختيار الاتجاه المناسب.</p>
-        <div class='lal-consulting-highlight'>Clarity before commitment.</div>
-        <div class='lal-consulting-ar lal-consulting-highlight-ar' dir='rtl' lang='ar'>وضوح أكبر قبل اتخاذ القرار.</div>
-      </article>
-
-      <article class='lal-consulting-slide'>
-        <div class='lal-consulting-kicker'>02 &#183; Needs &amp; Requirements</div>
-        <h2>We Identify What You Actually Need</h2>
-        <div class='lal-consulting-ar' dir='rtl' lang='ar'>نحدد ما تحتاج إليه فعلي&#1611;ا</div>
-        <p>We look at your project from the technical side, understand your situation, and turn your needs into clear requirements.</p>
-        <p class='lal-consulting-ar lal-consulting-copy' dir='rtl' lang='ar'>ننظر إلى مشروعك من الجانب التقني&#1548; ونفهم وضعك&#1548; ونحو&#1617;ل احتياجاتك إلى متطلبات واضحة.</p>
-        <div class='lal-consulting-highlight'>Start with the need. Define the right requirements.</div>
-        <div class='lal-consulting-ar lal-consulting-highlight-ar' dir='rtl' lang='ar'>ابدأ بالاحتياج. حدد المتطلبات المناسبة.</div>
-      </article>
-
-      <article class='lal-consulting-slide'>
-        <div class='lal-consulting-kicker'>03 &#183; Technical Direction</div>
-        <h2>The Right Solution Depends on You</h2>
-        <div class='lal-consulting-ar' dir='rtl' lang='ar'>الحل المناسب يعتمد على احتياجاتك</div>
-        <p>What works for one may not work for another. We align technology, architecture, AI, integrations, and development choices with your requirements, stage, size, customers, and market.</p>
-        <p class='lal-consulting-ar lal-consulting-copy' dir='rtl' lang='ar'>ما يناسب مشروع&#1611;ا قد لا يناسب مشروع&#1611;ا آخر. نحدد خيارات التقنية والبنية المعمارية والذكاء الاصطناعي والتكاملات والتطوير بما يتوافق مع متطلباتك ومرحلة مشروعك وحجمه وعملائك وسوقك.</p>
-        <div class='lal-consulting-highlight'>The right technology for your situation.</div>
-        <div class='lal-consulting-ar lal-consulting-highlight-ar' dir='rtl' lang='ar'>التقنية المناسبة لوضعك واحتياجاتك.</div>
-      </article>
-
-      <article class='lal-consulting-slide'>
-        <div class='lal-consulting-kicker'>04 &#183; Your Journey</div>
-        <h2>The Right Support at Every Stage</h2>
-        <div class='lal-consulting-ar' dir='rtl' lang='ar'>الدعم المناسب في كل مرحلة</div>
-        <div class='lal-consulting-journey'>
-          <div><strong>Plan</strong><span>Find the right technical direction and validate early.</span><b dir='rtl' lang='ar'>حد&#1616;&#1617;د الاتجاه التقني المناسب واختبر الفكرة مبكر&#1611;ا.</b></div>
-          <div><strong>Project</strong><span>Build with clear requirements.</span><b dir='rtl' lang='ar'>طو&#1617;ر المشروع بمتطلبات واضحة.</b></div>
-          <div><strong>Product</strong><span>Evolve, operate, support, and grow.</span><b dir='rtl' lang='ar'>طو&#1617;ر وشغ&#1617;ل وادعم ونم&#1616;&#1617; أعمالك.</b></div>
-        </div>
-      </article>
-
-      <article class='lal-consulting-slide'>
-        <div class='lal-consulting-kicker'>05 &#183; Our Role</div>
+    <div aria-label='What we do' aria-roledescription='carousel' class='lal-consulting-section' id='lal-consulting'>
+        <div class='lal-consulting-slider'>
+          <div class='lal-consulting-track' id='lalConsultingTrack'>
+            <div aria-label='1 of 6' aria-roledescription='slide' class='lal-consulting-slide' role='group'>
+        <article class='lal-do-card lal-about-card'>
+          <span class='kicker'>00 &#183; Who we are | من نحن</span>
+          <h1 class='lal-who-title'>Technical clarity for better technology decisions</h1>
+          <p class='lal-who-title-ar' dir='rtl' lang='ar'>وضوح تقني لاتخاذ قرارات أفضل في مجال التكنولوجيا</p>
+          <p class='lal-who-text'>LAL is a technical consultancy. With 22+ years in software and systems development, we help you define what you actually need before you build, then guide the work until it grows sustainably.</p>
+          <p class='lal-who-text' dir='rtl' lang='ar'>لال استشارات تقنية. بخبرة تتجاوز 22 عام&#1611;ا في تطوير الأنظمة والتطبيقات&#1548; نساعدك على تحديد ما تحتاجه فعلي&#1611;ا قبل البناء&#1548; ثم نرافق التنفيذ حتى النمو المستدام.</p>
+        </article>
+            </div>
+            <div aria-label='2 of 6' aria-roledescription='slide' class='lal-consulting-slide' role='group'>
+        <article class='lal-do-card'>
+          <div class='lal-do-n'>01 &#183; Consulting</div>
+          <h3>Make Better Decisions Before You Build</h3>
+          <div class='lal-do-ar' dir='rtl' lang='ar'>اتخذ قرارات أفضل قبل أن تبدأ البناء</div>
+          <p>A technical consultant brings experience and an outside perspective to help you avoid costly mistakes and choose the right direction.</p>
+          <p class='lal-do-ar' dir='rtl' lang='ar'>يقدم المستشار التقني خبرته ورؤية مستقلة تساعدك على تجنب الأخطاء المكلفة واختيار الاتجاه المناسب.</p>
+          <div class='lal-do-hl'>Clarity before commitment.</div>
+          <div class='lal-do-hl lal-do-ar' dir='rtl' lang='ar'>وضوح أكبر قبل اتخاذ القرار.</div>
+        </article>
+            </div>
+            <div aria-label='3 of 6' aria-roledescription='slide' class='lal-consulting-slide' role='group'>
+        <article class='lal-do-card'>
+          <div class='lal-do-n'>02 &#183; Needs &amp; Requirements</div>
+          <h3>We Identify What You Actually Need</h3>
+          <div class='lal-do-ar' dir='rtl' lang='ar'>نحدد ما تحتاج إليه فعلي&#1611;ا</div>
+          <p>We look at your project from the technical side, understand your situation, and turn your needs into clear requirements.</p>
+          <p class='lal-do-ar' dir='rtl' lang='ar'>ننظر إلى مشروعك من الجانب التقني&#1548; ونفهم وضعك&#1548; ونحو&#1617;ل احتياجاتك إلى متطلبات واضحة.</p>
+          <div class='lal-do-hl'>Start with the need. Define the right requirements.</div>
+          <div class='lal-do-hl lal-do-ar' dir='rtl' lang='ar'>ابدأ بالاحتياج. حدد المتطلبات المناسبة.</div>
+        </article>
+            </div>
+            <div aria-label='4 of 6' aria-roledescription='slide' class='lal-consulting-slide' role='group'>
+        <article class='lal-do-card'>
+          <div class='lal-do-n'>03 &#183; Technical Direction</div>
+          <h3>The Right Solution Depends on You</h3>
+          <div class='lal-do-ar' dir='rtl' lang='ar'>الحل المناسب يعتمد على احتياجاتك</div>
+          <p>What works for one may not work for another. We align technology, architecture, AI, integrations, and development choices with your requirements, stage, size, customers, and market.</p>
+          <p class='lal-do-ar' dir='rtl' lang='ar'>ما يناسب مشروع&#1611;ا قد لا يناسب مشروع&#1611;ا آخر. نحدد خيارات التقنية والبنية المعمارية والذكاء الاصطناعي والتكاملات والتطوير بما يتوافق مع متطلباتك ومرحلة مشروعك وحجمه وعملائك وسوقك.</p>
+          <div class='lal-do-hl'>The right technology for your situation.</div>
+          <div class='lal-do-hl lal-do-ar' dir='rtl' lang='ar'>التقنية المناسبة لوضعك واحتياجاتك.</div>
+        </article>
+            </div>
+            <div aria-label='5 of 6' aria-roledescription='slide' class='lal-consulting-slide' role='group'>
+        <article class='lal-do-card'>
+          <div class='lal-do-n'>04 &#183; Your Journey</div>
+          <h3>The Right Support at Every Stage</h3>
+          <div class='lal-do-ar' dir='rtl' lang='ar'>الدعم المناسب في كل مرحلة</div>
+          <ul class='lal-do-steps'>
+            <li><strong>Plan</strong><span>Find the right technical direction and validate early.</span><b dir='rtl' lang='ar'>حد&#1616;&#1617;د الاتجاه التقني المناسب واختبر الفكرة مبكر&#1611;ا.</b></li>
+            <li><strong>Project</strong><span>Build with clear requirements.</span><b dir='rtl' lang='ar'>طو&#1617;ر المشروع بمتطلبات واضحة.</b></li>
+            <li><strong>Product</strong><span>Evolve, operate, support, and grow.</span><b dir='rtl' lang='ar'>طو&#1617;ر وشغ&#1617;ل وادعم ونم&#1616;&#1617; أعمالك.</b></li>
+          </ul>
+        </article>
+            </div>
+            <div aria-label='6 of 6' aria-roledescription='slide' class='lal-consulting-slide' role='group'>
+      <div class='lal-role'>
+        <div class='lal-do-n'>05 &#183; Our Role</div>
         <h2>From Need to Sustainable Growth</h2>
-        <div class='lal-consulting-ar' dir='rtl' lang='ar'>من الاحتياج إلى النمو المستدام</div>
+        <div class='lal-do-ar' dir='rtl' lang='ar'>من الاحتياج إلى النمو المستدام</div>
         <p>We identify technical needs, define requirements, align the technical direction, and support development when needed.</p>
-        <p class='lal-consulting-ar lal-consulting-copy' dir='rtl' lang='ar'>نحدد الاحتياجات التقنية&#1548; ونضع المتطلبات&#1548; ونوائم الاتجاه التقني&#1548; وندعم عملية التطوير عند الحاجة.</p>
-        <div class='lal-consulting-highlight'>Understand. Define. Align. Build. Grow.</div>
-        <div class='lal-consulting-ar lal-consulting-highlight-ar' dir='rtl' lang='ar'>افهم. حدد. وائم. طو&#1617;ر. انم&#1615;.</div>
-      </article>
-
-    </div>
-
-    <div aria-label='Consulting slides' class='lal-consulting-dots' id='lalConsultingDots'>
-      <button aria-label='Slide 1' class='lal-consulting-dot is-active' type='button'/>
-      <button aria-label='Slide 2' class='lal-consulting-dot' type='button'/>
-      <button aria-label='Slide 3' class='lal-consulting-dot' type='button'/>
-      <button aria-label='Slide 4' class='lal-consulting-dot' type='button'/>
-      <button aria-label='Slide 5' class='lal-consulting-dot' type='button'/>
-    </div>
-
-    <div class='lal-consulting-controls'>
-      <button aria-label='Previous slide' class='lal-consulting-btn' id='lalConsultingPrev' type='button'>&#8249;</button>
-      <button aria-label='Next slide' class='lal-consulting-btn' id='lalConsultingNext' type='button'>&#8250;</button>
-    </div>
+        <p class='lal-do-ar' dir='rtl' lang='ar'>نحدد الاحتياجات التقنية&#1548; ونضع المتطلبات&#1548; ونوائم الاتجاه التقني&#1548; وندعم عملية التطوير عند الحاجة.</p>
+        <div class='lal-flow'><strong>Understand. Define. Align. Build. Grow.</strong><span dir='rtl' lang='ar'>افهم. حدد. وائم. طو&#1617;ر. انم&#1615;.</span></div>
+      </div>
+            </div>
+          </div>
+          <div class='lal-consulting-controls'>
+            <button aria-label='Previous slide' class='lal-consulting-btn' id='lalConsultingPrev' type='button'>&#8249;</button>
+            <button aria-label='Next slide' class='lal-consulting-btn' id='lalConsultingNext' type='button'>&#8250;</button>
+          </div>
+          <div aria-label='Choose a slide' class='lal-consulting-dots' id='lalConsultingDots' role='tablist'>
+            <button aria-label='Go to slide 1' class='lal-consulting-dot is-active' role='tab' type='button'/>
+            <button aria-label='Go to slide 2' class='lal-consulting-dot' role='tab' type='button'/>
+            <button aria-label='Go to slide 3' class='lal-consulting-dot' role='tab' type='button'/>
+            <button aria-label='Go to slide 4' class='lal-consulting-dot' role='tab' type='button'/>
+            <button aria-label='Go to slide 5' class='lal-consulting-dot' role='tab' type='button'/>
+            <button aria-label='Go to slide 6' class='lal-consulting-dot' role='tab' type='button'/>
+          </div>
+        </div>
+      </div>
+    <div class='lal-who-cta'>
+        <a class='btn-book' href='/#book'>
+<span class='ic'><svg aria-hidden='true' fill='none' height='1em' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24' width='1em' xmlns='http://www.w3.org/2000/svg'><rect height='18' rx='2' ry='2' width='18' x='3' y='4'/><line x1='16' x2='16' y1='2' y2='6'/><line x1='8' x2='8' y1='2' y2='6'/><line x1='3' x2='21' y1='10' y2='10'/></svg></span>
+          <span>Book Now</span>
+          <span class='ar'>احجز الآن</span>
+        </a>
+        <a class='btn-ghost' href='#projects'>
+          <span>See our work</span>
+          <span class='ar'>أعمالنا</span>
+        </a>
+      </div>
   </div>
 </section>
-
-    </div>
-  </div>
-</section>
+</b:if>
 
 
             <div class='centered-bottom'>
@@ -3869,14 +3939,10 @@ display:none
                   <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
                     <b:widget-settings>
                       <b:widget-setting name='showDateHeader'>false</b:widget-setting>
-                      <b:widget-setting name='style.textcolor'>#ffffff</b:widget-setting>
                       <b:widget-setting name='showShareButtons'>true</b:widget-setting>
                       <b:widget-setting name='showCommentLink'>true</b:widget-setting>
-                      <b:widget-setting name='style.urlcolor'>#ffffff</b:widget-setting>
                       <b:widget-setting name='showAuthor'>false</b:widget-setting>
-                      <b:widget-setting name='style.linkcolor'>#ffffff</b:widget-setting>
                       <b:widget-setting name='style.unittype'>TextAndImage</b:widget-setting>
-                      <b:widget-setting name='style.bgcolor'>#ffffff</b:widget-setting>
                       <b:widget-setting name='reactionsLabel'/>
                       <b:widget-setting name='showAuthorProfile'>false</b:widget-setting>
                       <b:widget-setting name='style.layout'>1x1</b:widget-setting>
@@ -3886,14 +3952,55 @@ display:none
                       <b:widget-setting name='showTimestamp'>true</b:widget-setting>
                       <b:widget-setting name='postsPerAd'>1</b:widget-setting>
                       <b:widget-setting name='showBacklinks'>false</b:widget-setting>
-                      <b:widget-setting name='style.bordercolor'>#ffffff</b:widget-setting>
                       <b:widget-setting name='showInlineAds'>false</b:widget-setting>
                       <b:widget-setting name='showReactions'>false</b:widget-setting>
-                      <b:widget-setting name='postsPerPage'>14</b:widget-setting>
                     </b:widget-settings>
                     <b:includable id='main'>
           <b:include name='noContentPlaceholder'/>
-          <b:if cond='data:view.isMultipleItems'>
+          <b:if cond='data:view.isError'>
+            <!-- /p/posts.html has no Blogger page behind it, so Blogger serves
+                 this error view. main.js detects that path and mounts the
+                 all-posts feed in #lalPostsFallback (with its lazy-loading
+                 spinner) instead of showing the 404 message. -->
+            <div class='lal-posts-error' id='lalPostsError'>
+              <b:include name='super.main'/>
+              <div class='lal-posts-fallback' id='lalPostsFallback'/>
+            </div>
+          <b:elseif cond='data:view.isHomepage'/>
+            <!-- ===== HOME SECTIONS (all data comes from the blog's own feed via LALFeed in main.js) ===== -->
+            <section class='home-sec' id='posts'>
+      <div class='section-head'>
+        <span class='kicker'>Insights | مقالات</span>
+        <h2>Recent Posts <span class='ar' dir='rtl' lang='ar'>أحدث المقالات</span></h2>
+      </div>
+              <div data-featured='true' data-lal-feed='*' data-limit='4' data-more='/p/posts.html'/>
+            </section>
+            <div class='home-duo'>
+            <section class='home-sec' id='projects'>
+      <div class='section-head'>
+        <span class='kicker'>Our work | أعمالنا</span>
+        <h2>Projects <span class='ar' dir='rtl' lang='ar'>المشاريع</span></h2>
+      </div>
+              <div data-lal-feed='#project' data-limit='4' data-more='/p/projects.html'/>
+            </section>
+            <section class='home-sec' id='products'>
+      <div class='section-head'>
+        <span class='kicker'>Products | منتجات</span>
+        <h2>Products <span class='ar' dir='rtl' lang='ar'>المنتجات</span></h2>
+      </div>
+              <div data-lal-feed='#product' data-limit='4' data-more='/p/products.html'/>
+            </section>
+            </div>
+            <section class='home-sec home-book' id='book'>
+      <div class='section-head'>
+        <span class='kicker'>Book a session | احجز جلسة</span>
+        <h2>Book a Session <span class='ar' dir='rtl' lang='ar'>احجز جلسة</span></h2>
+      </div>
+              <p class='home-book-lead'>Pick a time that suits you and we will take it from there. Times are shown in Cairo time.<br/><span dir='rtl' lang='ar'>اختر الوقت المناسب لك وسنتولى الباقي. الأوقات بتوقيت القاهرة.</span></p>
+              <div data-src='https://salehawal.github.io/lal/js/booking/booking-widget.js?v=6' id='gmeet-booking-widget'/>
+              <noscript><p class='home-book-lead'><a class='btn-book' href='/#book'><span>Book Now</span> <span class='ar'>احجز الآن</span></a></p></noscript>
+            </section>
+          <b:elseif cond='data:view.isMultipleItems'/>
             <!-- LAL card grid. FeaturedPost1 uses the most recent post on the
                  homepage. Never render that same post in the grid. Blogger's
                  FeaturedPost postId is the authoritative ID when a specific post
@@ -3925,7 +4032,7 @@ display:none
               </b:loop>
             </b:with>
             <b:if cond='data:olderPageUrl'>
-              <div class='load-sentinel' expr:data-url='data:olderPageUrl'></div>
+              <div class='load-sentinel' expr:data-url='data:olderPageUrl'/>
             </b:if>
           <b:else/>
             <b:include name='super.main'/>
@@ -4527,7 +4634,6 @@ display:none
   </section>
 </b:includable>
                     <b:includable id='tooltipCss'>
-  <!-- LINT.IfChange -->
   <style>
     .post-body a.b-tooltip-container {
       position: relative;
@@ -4562,7 +4668,6 @@ display:none
       }
     }
   </style>
-  <!-- LINT.ThenChange(//depot/google3/java/com/google/blogger/b2/layouts/widgets/v2-style.css) -->
 </b:includable>
                   </b:widget>
                 </b:section>
@@ -4643,8 +4748,8 @@ Achieving authentic stability based on true needs
                     <b:widget id='HTML4' locked='false' title='' type='HTML' visible='true'>
                       <b:widget-settings>
                         <b:widget-setting name='content'><![CDATA[<div style="text-align: center;">
-<h2 style="text-align: center;"><b>أحجز موعد</b><br /></h2>
-  <a href="http://meet.lal.one">
+<h2 style="text-align: center;"><b>احجز موعد</b><br /></h2>
+  <a href="/#book">
     <img  src="https://salehawal.github.io/img/book_now.png"  alt="Book Now" width="230" />
   </a>
 </div>]]></b:widget-setting>
@@ -4992,7 +5097,7 @@ Achieving authentic stability based on true needs
                     </b:widget>
                   </b:section>
                 </b:if>
-                <b:if cond='data:view.isSingleItem or data:view.isLayoutMode'>
+                <b:if cond='(data:view.isSingleItem and not data:view.isPage) or data:view.isLayoutMode'>
                   <b:section id='sidebar_item' name='Sidebar (Item Page)'>
                     <b:widget cond='data:posts any (p =&gt; p.id != data:view.postId)' id='PopularPosts1' locked='true' title='' type='PopularPosts' version='2' visible='true'>
                       <b:widget-settings>
@@ -5271,12 +5376,16 @@ Achieving authentic stability based on true needs
 <footer class='lal-footer' id='contact'>
   <div class='lal-footer-inner'>
     <div class='lal-footer-mark'>LAL</div>
-    <p class='lal-footer-statement'>
-      Technical clarity for better technology decisions.
-      <span dir='rtl' lang='ar'>وضوح تقني لاتخاذ قرارات أفضل في مجال التكنولوجيا.</span>
+    <p class='lal-footer-statement lal-one-line'>
+      <span dir='ltr' lang='en'>Clear Technical Requirements Based on Authentic Needs Discovery</span>
+      <span dir='rtl' lang='ar'>المتطلبات التقنية الواضحة بناءً على اكتشاف الاحتياجات الحقيقية</span>
     </p>
+    <style>
+      .lal-footer .lal-one-line { max-width: none; font-size: clamp(.85rem, 1.4vw, 1.05rem); }
+      .lal-footer .lal-one-line span { display: block; margin: .35rem 0 0; font-size: inherit; }
+    </style>
     <div class='lal-footer-actions'>
-      <a class='btn-book' href='http://meet.lal.one' rel='noopener'>
+      <a class='btn-book' href='/#book' rel='noopener'>
         <span class='ic'><svg aria-hidden='true' fill='none' height='1em' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24' width='1em' xmlns='http://www.w3.org/2000/svg'><rect height='18' rx='2' ry='2' width='18' x='3' y='4'/><line x1='16' x2='16' y1='2' y2='6'/><line x1='8' x2='8' y1='2' y2='6'/><line x1='3' x2='21' y1='10' y2='10'/></svg></span>
         <span>Book Now</span>
         <span class='ar'>احجز الآن</span>
@@ -5319,9 +5428,6 @@ Achieving authentic stability based on true needs
 </b:includable>
         </b:widget>
         <b:widget id='HTML3' locked='false' title='' type='HTML' visible='true'>
-          <b:widget-settings>
-            <b:widget-setting name='content'><![CDATA[]]></b:widget-setting><!-- copy-button script moved to https://salehawal.github.io/lal/js/main.js -->
-          </b:widget-settings>
           <b:includable id='main'>
   <b:include name='widget-title'/>
   <div class='widget-content'>
@@ -5337,5 +5443,25 @@ Achieving authentic stability based on true needs
   
 <!-- header-pin fix + LAL consulting carousel script moved to https://salehawal.github.io/lal/js/main.js -->
 
+<!-- LAL polish: start -->
+<style>
+  .nav-link:hover, .nav-link:focus-visible { color: #1d4ed8; }
+  .lal-hero h1, .lal-hero h2, .lal-hero h3 { text-wrap: balance; }
+  .lal-hero p, .lal-hero li { text-wrap: pretty; }
+  pre, pre *, code, code *, kbd, samp {
+    font-family: "Source Code Pro", "Fira Code", Menlo, Monaco, Consolas, monospace !important;
+  }
+</style>
+<!-- LAL polish: end -->
+<!-- LAL hide in-page search on Projects and Products: start -->
+<style>
+  body.lal-no-search .lal-feed-search { display: none !important; }
+</style>
+<script>
+//<![CDATA[
+if (/^\/p\/(projects|products)\.html$/.test(location.pathname)) document.body.classList.add('lal-no-search');
+//]]>
+</script>
+<!-- LAL hide search: end -->
 </body>
 </html>

@@ -37,6 +37,7 @@ const CONFIG = {
   MAX_DAILY_BOOKED_HOURS: 8,           // stop offering slots once this many hours are already booked that day
 
   BUFFER_MINUTES: 10,                  // required gap after one meeting ends before the next can start
+  SLOT_STEP_MINUTES: 30,               // start times are offered every X minutes inside each working window (60 = hourly)
 
   ADMIN_EMAIL: 'saleh.awal@gmail.com', // gets a rich confirmation email too, same as the booker
 
@@ -44,17 +45,22 @@ const CONFIG = {
   GOOGLE_MEET_LOGO_URL: 'https://fonts.gstatic.com/s/i/productlogos/meet_2020q4/v6/web-96dp/logo_meet_2020q4_color_2x_web_96dp.png',
   BRAND_NAME: 'Lal',
 
+  // Payments. Set priceUsd on each meeting type below (0 = free, no invoice).
+  PAYPAL_EMAIL: 'saleh.awal@gmail.com',
+  OTHER_PAYMENT_EG: '',                // e.g. 'InstaPay: name@instapay' (customers in Egypt)
+  OTHER_PAYMENT: '',                   // other customers
+
   // Availability per weekday. 0 = Sunday ... 6 = Saturday. Empty array = closed that day.
   // You can add more than one window per day, e.g.
   // 1: [{start:'09:00', end:'12:00'}, {start:'14:00', end:'18:00'}]
   WORKING_HOURS: {
-    0: [{ start: '09:00', end: '11:00' }, { start: '13:00', end: '15:00' }],
-    1: [{ start: '08:00', end: '10:00' }, { start: '14:00', end: '16:00' }],
-    2: [{ start: '10:00', end: '12:00' }, { start: '15:00', end: '18:00' }],
-    3: [{ start: '08:00', end: '11:00' }, { start: '13:00', end: '15:00' }],
-    4: [{ start: '10:00', end: '12:00' }, { start: '14:00', end: '17:00' }],
+    0: [{ start: '09:00', end: '14:00' }, { start: '16:00', end: '18:00' }],
+    1: [{ start: '08:00', end: '13:00' }, { start: '15:00', end: '17:00' }],
+    2: [{ start: '09:00', end: '14:00' }, { start: '16:00', end: '18:00' }],
+    3: [{ start: '08:00', end: '13:00' }, { start: '15:00', end: '17:00' }],
+    4: [{ start: '09:00', end: '14:00' }, { start: '16:00', end: '18:00' }],
     5: [{ start: '08:00', end: '10:00' }],
-    6: [{ start: '09:00', end: '11:00' }, { start: '13:00', end: '15:00' }]
+    6: [{ start: '09:00', end: '11:00' }, { start: '15:00', end: '17:00' }]
   },
 
   // Meeting types shown to the user. Emojis are welcome in title/description.
@@ -69,9 +75,8 @@ const CONFIG = {
   // e.g. if you're available until 15:00, the last offered start time for a
   // 20-minute session is 14:40, never later.
   MEETING_TYPES: [
-    { id: 'discovery', title: '🔍 Discovery Open Session',   description: 'A quick intro chat to explore your needs.',        durationMinutes: 20 },
-    { id: 'consult',   title: '💡 Needs Assessment Session', description: 'A focused session to dig into your project.',      durationMinutes: 60 },
-    { id: 'followup',  title: '🔁 Follow-up Session',        description: 'A check-in on progress and next steps session.',   durationMinutes: 20 }
+    { id: 'discovery', title: '🔍 Discovery Meeting | اجتماع عام',   description: 'A quick intro chat to explore your requirements.',        durationMinutes: 20, priceUsd: 0 },
+    { id: 'consult',   title: '💡 Needs Assessment Session | تقييم الاحتياجات', description: 'A focused session to dig into your project needs.',      durationMinutes: 60, priceUsd: 0 }
   ]
 };
 
@@ -82,7 +87,7 @@ function doGet(e) {
     const action = e.parameter.action;
 
     // Primary endpoint: everything the widget needs, in one call.
-    if (action === 'getAll') return jsonOut(getAllData());
+    if (action === 'getAll') return jsonOut(getAllCached());
 
     // Kept for debugging / backwards compatibility, not used by the widget itself.
     if (action === 'getConfig') return jsonOut({ ok: true, meetingTypes: CONFIG.MEETING_TYPES });
@@ -152,7 +157,11 @@ function getAllData() {
     availability[type.id] = days;
   });
 
+  let egpRate = 0;
+  try { egpRate = usdToEgp(); } catch (e) { console.error(e); }
+
   return {
+    egpRate: egpRate,
     ok: true,
     meetingTypes: CONFIG.MEETING_TYPES,
     rangeStart: Utilities.formatDate(todayStart, CONFIG.TIMEZONE, 'yyyy-MM-dd'),
@@ -189,51 +198,35 @@ function getDaySlots(typeId, dateStr) {
   });
 }
 
-// Computes the earliest-available start times for a day: the top of each
-// working-hours window if it's free, otherwise BUFFER_MINUTES after
-// whatever existing event is in the way -- never a fixed 15/30-min grid.
-// This means two people booking "the same time" back-to-back naturally get
-// pushed apart by exactly duration + buffer, with no gap larger than that.
+
+// Computes every valid start time for a day on a SLOT_STEP_MINUTES grid
+// (30 minutes by default) anchored at the start of each working-hours window.
+//
+// Every meeting type gets the same grid, limited to the starts where the whole
+// session still fits inside the window: a 10:00-12:00 window offers 10:00,
+// 10:30 and 11:00 for a 60-minute session, and 10:00-11:30 for a 20-minute one.
+// A start is skipped when the session would overlap an existing calendar event
+// or begin inside that event's BUFFER_MINUTES cool-down, when it is earlier than
+// the minimum notice, or when the daily booked-hours cap would be exceeded.
 function computeSlotsForDay(date, windows, durationMinutes, busyEvents, minBookable, bufferMinutes) {
-  const slots = [];
   let bookedMinutesToday = 0;
   busyEvents.forEach(function (b) { bookedMinutesToday += (b.end - b.start) / 60000; });
-  if (bookedMinutesToday >= CONFIG.MAX_DAILY_BOOKED_HOURS * 60) return [];
+  if (bookedMinutesToday + durationMinutes > CONFIG.MAX_DAILY_BOOKED_HOURS * 60) return [];
 
-  const busy = busyEvents.slice().sort(function (a, b) { return a.start - b.start; });
+  const stepMs = (CONFIG.SLOT_STEP_MINUTES || 30) * 60000;
+  const durMs = durationMinutes * 60000;
+  const bufMs = bufferMinutes * 60000;
+  const slots = [];
 
   windows.forEach(function (w) {
-    const winStart = toDateTime(date, w.start);
-    const winEnd = toDateTime(date, w.end);
-    let cursor = new Date(winStart);
-
-    // The <= here is what guarantees a slot never runs past the end of your
-    // working-hours window — e.g. available until 15:00 with a 20-min session
-    // means the last offered start is 14:40 (ends exactly at 15:00), never later.
-    while (cursor.getTime() + durationMinutes * 60000 <= winEnd.getTime()) {
-      const slotStart = new Date(cursor);
-      const slotEnd = new Date(cursor.getTime() + durationMinutes * 60000);
-
-      // If this candidate overlaps one or more existing events, skip straight
-      // to BUFFER_MINUTES after the latest of those events ends, and try
-      // again from there -- rather than advancing by a fixed step and
-      // possibly re-checking (and re-rejecting) times still inside the
-      // conflict.
-      const conflicts = busy.filter(function (b) { return slotStart < b.end && slotEnd > b.start; });
-      if (conflicts.length) {
-        const latestEnd = conflicts.reduce(function (max, b) { return b.end > max ? b.end : max; }, conflicts[0].end);
-        cursor = new Date(latestEnd.getTime() + bufferMinutes * 60000);
-        continue;
-      }
-
-      const tooSoon = slotStart < minBookable;
-      const overDailyCap = (bookedMinutesToday + durationMinutes) > CONFIG.MAX_DAILY_BOOKED_HOURS * 60;
-
-      if (!tooSoon && !overDailyCap) slots.push(slotStart);
-
-      // Next candidate always starts BUFFER_MINUTES after this one ends —
-      // that's what keeps every offered slot at least a full gap apart.
-      cursor = new Date(slotEnd.getTime() + bufferMinutes * 60000);
+    const winStart = toDateTime(date, w.start).getTime();
+    const winEnd = toDateTime(date, w.end).getTime();
+    // t + durMs <= winEnd: a session can never run past the end of the window
+    for (let t = winStart; t + durMs <= winEnd; t += stepMs) {
+      const clash = busyEvents.some(function (b) {
+        return t < b.end.getTime() + bufMs && t + durMs > b.start.getTime();
+      });
+      if (!clash && t >= minBookable.getTime()) slots.push(new Date(t));
     }
   });
   return slots;
@@ -250,6 +243,15 @@ function createBooking(body) {
   if (!body.name || !body.email || !body.phone || !body.startISO) {
     return { ok: false, error: 'Missing required fields' };
   }
+
+  // --- input hardening (added): honeypot, length limits, email format ---
+  if (body.website) return { ok: false, error: 'Rejected' };   // bots fill the hidden field
+  body.name = String(body.name).trim().slice(0, 80);
+  body.email = String(body.email).trim().slice(0, 120);
+  body.phone = String(body.phone).trim().slice(0, 30);
+  body.country = body.country === 'EG' ? 'EG' : 'XX';
+  if (body.name.length < 2) return { ok: false, error: 'Invalid name' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)) return { ok: false, error: 'Invalid email' };
 
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -289,11 +291,14 @@ function createBooking(body) {
       (event.conferenceData && event.conferenceData.entryPoints &&
         (event.conferenceData.entryPoints.filter(function (p) { return p.entryPointType === 'video'; })[0] || {}).uri) || '';
 
+    // availability changed: drop the cached getAll so the next visitor sees it (added)
+    CacheService.getScriptCache().remove('getAll');
+
     // Rich branded confirmation emails — failure here should never fail the booking itself
     try {
       sendBookingEmails(type, start, end, body, meetLink);
     } catch (emailErr) {
-      // swallow — the calendar invite already went out, booking still succeeded
+      console.error(emailErr); // booking still succeeds
     }
 
     return { ok: true, eventId: event.id, meetLink: meetLink };
@@ -302,19 +307,88 @@ function createBooking(body) {
   }
 }
 
+// ---------- billing ----------
+function usdToEgp() {
+  const cache = CacheService.getScriptCache();
+  const cached = cache.get('USD_EGP');
+  if (cached) return Number(cached);
+  const props = PropertiesService.getScriptProperties();
+  try {
+    const res = UrlFetchApp.fetch('https://open.er-api.com/v6/latest/USD');
+    const rate = Number(JSON.parse(res.getContentText()).rates.EGP);
+    if (!rate) throw new Error('No EGP rate');
+    cache.put('USD_EGP', String(rate), 21600);
+    props.setProperty('USD_EGP_LAST', String(rate));
+    return rate;
+  } catch (err) {
+    const last = Number(props.getProperty('USD_EGP_LAST'));
+    if (last) return last;
+    throw err;
+  }
+}
+
+// Called only from createBooking, which already holds the script lock.
+function nextInvoiceNumber() {
+  const day = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyMMdd');
+  const props = PropertiesService.getScriptProperties();
+  const seq = Number(props.getProperty('INV_' + day) || 0) + 1;
+  props.setProperty('INV_' + day, String(seq));
+  return 'lal-' + day + String(seq).padStart(3, '0');
+}
+
+function paypalLink(no, title, usd) {
+  const p = { cmd: '_xclick', business: CONFIG.PAYPAL_EMAIL, item_name: title + ' (' + no + ')', invoice: no,
+    amount: Number(usd).toFixed(2), currency_code: 'USD', no_shipping: '1', charset: 'utf-8' };
+  return 'https://www.paypal.com/cgi-bin/webscr?' +
+    Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&');
+}
+
+// Returns null for free sessions, otherwise the invoice number, payment block and PDF.
+function createInvoice(type, body, dateLabel, timeLabel) {
+  if (!type.priceUsd) return null;
+  const egypt = body.country === 'EG';
+  let amount = type.priceUsd + ' USD';
+  if (egypt) {
+    try { amount = Math.round(type.priceUsd * usdToEgp()) + ' EGP'; } catch (e) { console.error(e); }
+  }
+  const no = nextInvoiceNumber();
+  const other = egypt ? CONFIG.OTHER_PAYMENT_EG : CONFIG.OTHER_PAYMENT;
+  const html =
+    '<div style="margin-top:22px;font-size:14px;color:#333;line-height:1.6;">' +
+      '<div>Invoice | الفاتورة: <b>' + no + '</b></div>' +
+      '<div>Amount | المبلغ: <b>' + amount + '</b></div>' +
+      '<p><a href="' + escapeHtml(paypalLink(no, type.title, type.priceUsd)) + '" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px;">Pay with PayPal | ادفع عبر PayPal</a></p>' +
+      (amount.indexOf('EGP') > 0 ? '<div>PayPal charges ' + type.priceUsd + ' USD | يتم الخصم بالدولار<br><a href="https://www.exchangerate-api.com">Rates by Exchange Rate API</a></div>' : '') +
+      (other ? '<p>' + escapeHtml(other) + '</p>' : '') +
+      '<p>Please pay before the meeting and quote the invoice number.<br><span dir="rtl">يرجى الدفع قبل الاجتماع مع ذكر رقم الفاتورة.</span></p>' +
+    '</div>';
+  const doc = '<html><head><meta charset="utf-8"></head><body style="font-family:Arial">' +
+    '<h1>Invoice | فاتورة</h1><p>' + escapeHtml(CONFIG.BRAND_NAME) + ' · lal.one</p>' +
+    '<p>' + escapeHtml(body.name) + '<br>' + escapeHtml(body.email) + '</p>' +
+    '<p>' + escapeHtml(type.title) + '<br>' + dateLabel + ', ' + timeLabel + '</p>' + html + '</body></html>';
+  const pdf = Utilities.newBlob('', 'text/html', no + '.html').setDataFromString(doc, 'UTF-8').getAs('application/pdf').setName(no + '.pdf');
+  return { no: no, html: html, pdf: pdf };
+}
+
 function sendBookingEmails(type, start, end, body, meetLink) {
   const dateLabel = Utilities.formatDate(start, CONFIG.TIMEZONE, 'EEEE, MMMM d, yyyy');
   const timeLabel = Utilities.formatDate(start, CONFIG.TIMEZONE, 'h:mm a') + ' – ' + Utilities.formatDate(end, CONFIG.TIMEZONE, 'h:mm a');
 
+  let invoice = null;
+  try { invoice = createInvoice(type, body, dateLabel, timeLabel); }
+  catch (e) { console.error(e); MailApp.sendEmail(CONFIG.ADMIN_EMAIL, 'Invoice failed for ' + body.email, String(e)); }
+
   // To the person who booked
   MailApp.sendEmail({
     to: body.email,
+    attachments: invoice ? [invoice.pdf] : [],
     subject: '✅ Confirmed: ' + type.title + ' — ' + dateLabel,
     htmlBody: buildBookingEmailHtml({
       heading: '✅ Booking Confirmed',
       intro: 'Your session is booked. Here are the details:',
       type: type, dateLabel: dateLabel, timeLabel: timeLabel, name: body.name, email: body.email, phone: body.phone,
       meetLink: meetLink,
+      payment: invoice ? invoice.html : '',
       guide: 'Save this email or the calendar invite you just received — both include the Google Meet link. Join a couple of minutes early, in a quiet spot with a stable connection. If you need to reschedule or cancel, just reply to this email.'
     }),
     body: type.title + ' confirmed for ' + dateLabel + ', ' + timeLabel + (meetLink ? '\nJoin: ' + meetLink : '')
@@ -329,6 +403,7 @@ function sendBookingEmails(type, start, end, body, meetLink) {
         intro: 'Someone just booked a session with you:',
         type: type, dateLabel: dateLabel, timeLabel: timeLabel, name: body.name, email: body.email, phone: body.phone,
         meetLink: meetLink,
+        payment: invoice ? invoice.html : '',
         guide: 'This event is already on your calendar with the Google Meet link attached. The attendee has been sent their own confirmation and calendar invite.'
       }),
       body: 'New booking — ' + type.title + ' with ' + body.name + ' (' + body.email + ', ' + body.phone + ') on ' + dateLabel + ', ' + timeLabel + (meetLink ? '\nJoin: ' + meetLink : '')
@@ -370,6 +445,8 @@ function buildBookingEmailHtml(opts) {
 
           '<div style="margin-top:24px;">' + meetButton + '</div>' +
 
+          (opts.payment || '') +
+
           '<div style="margin-top:22px;padding:14px 16px;background:#f4f6fb;border-radius:10px;font-size:13px;color:#666;line-height:1.6;text-align:left;">' +
             escapeHtml(opts.guide) +
           '</div>' +
@@ -387,4 +464,17 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
+}
+
+// Cached wrapper for getAll (added). Scanning the calendar is slow on a cold start,
+// so the result is kept for 60 s and cleared after every successful booking.
+// createBooking still re-checks the slot under a lock, so a stale cache can never
+// cause a double booking.
+function getAllCached() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('getAll');
+  if (hit) return JSON.parse(hit);
+  const data = getAllData();
+  try { cache.put('getAll', JSON.stringify(data), 60); } catch (e) { /* too large: just skip caching */ }
+  return data;
 }
