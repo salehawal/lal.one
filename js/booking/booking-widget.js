@@ -31,7 +31,7 @@
     var localTz = '';
     try { localTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
 
-    var S = { types: [], avail: {}, today: '', last: '', typeId: '', dateKey: '', slotISO: '', year: 0, month: 0, busy: false, rate: 0, country: localTz === 'Africa/Cairo' ? 'EG' : 'XX' };
+    var S = { types: [], avail: {}, today: '', last: '', typeId: '', dateKey: '', slotISO: '', year: 0, month: 0, busy: false, rate: 0, country: 'XX' };
 
     /* ---------- helpers ---------- */
     function esc(s) {
@@ -40,7 +40,7 @@
       });
     }
     function bi(en, ar) {
-      return esc(en) + ' <span class="gmb-ar" dir="rtl" lang="ar">' + esc(String(ar).replace(/[.…]+$/, '')) + '</span>';
+      return '<bdi class="gmb-ar" dir="rtl" lang="ar">' + esc(ar) + '</bdi> | <bdi dir="ltr" lang="en">' + esc(en) + '</bdi>';
     }
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     function key(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
@@ -69,12 +69,32 @@
       }).then(function (r) { return r.json(); });
     }
 
+    // Titles are written "عربي | English": isolate each side so the two directions never mix
+    function pair(text) {
+      var p = String(text).split('|');
+      if (p.length !== 2) return esc(text);
+      return '<bdi dir="rtl" lang="ar">' + esc(p[0].trim()) + '</bdi> | <bdi dir="ltr" lang="en">' + esc(p[1].trim()) + '</bdi>';
+    }
+    // Country from the visitor's IP; the device time zone is used only if both lookups fail
+    function detectCountry() {
+      function ask(url) {
+        return Promise.race([
+          getJSON(url).then(function (r) { if (!r || !r.country) throw new Error('no country'); return r.country; }),
+          new Promise(function (ok, no) { setTimeout(no, 3000); })
+        ]);
+      }
+      return ask('https://api.country.is/')
+        .catch(function () { return ask('https://get.geojs.io/v1/ip/country.json'); })
+        .catch(function () { return localTz === 'Africa/Cairo' ? 'EG' : 'XX'; })
+        .then(function (c) { S.country = c === 'EG' ? 'EG' : 'XX'; });
+    }
+
     function priceText(t) {
       var usd = S.country === 'EG' ? t.priceUsdEg : t.priceUsd;
       if (usd == null) return '';
-      if (!usd) return 'Free | مجانًا';
-      if (S.country === 'EG' && S.rate) return Math.round(usd * S.rate) + ' EGP | جنيه';
-      return usd + ' USD | دولار';
+      if (!usd) return pair('مجانًا | Free');
+      if (S.country === 'EG' && S.rate) { var egp = Math.round(usd * S.rate); return egp + ' EGP'; }
+      return usd + '$';
     }
 
     /* ---------- styles ---------- */
@@ -159,6 +179,7 @@
         '<div class="gmb">' +
           '<p class="gmb-h">1 · ' + bi('Session type', 'نوع الجلسة') + '</p>' +
           '<div class="gmb-types" id="gmb-types" role="radiogroup"></div>' +
+          (S.country === 'EG' && S.rate ? '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="font-size:.7rem">Rates by Exchange Rate API</a>' : '') +
           '<p class="gmb-desc" id="gmb-desc"></p>' +
           '<div class="gmb-grid">' +
             '<div><p class="gmb-h">2 · ' + bi('Pick a day', 'اختر اليوم') + '</p><div id="gmb-cal"></div></div>' +
@@ -171,8 +192,6 @@
             '<div><label for="gmb-email">' + bi('Email', 'البريد الإلكتروني') + '</label><input id="gmb-email" name="email" type="email" autocomplete="email" inputmode="email" dir="ltr" maxlength="120"></div>' +
             '<div><label for="gmb-phone">' + bi('Phone', 'الهاتف') + '</label><input id="gmb-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" maxlength="30"></div>' +
             '<div class="gmb-hp" aria-hidden="true"><label>Website<input id="gmb-website" name="website" type="text" tabindex="-1" autocomplete="off"></label></div>' +
-            '<div><label for="gmb-country">' + bi('Country', 'البلد') + '</label><select id="gmb-country"><option value="EG"' + (S.country === 'EG' ? ' selected' : '') + '>Egypt | مصر</option><option value="XX"' + (S.country === 'EG' ? '' : ' selected') + '>Outside Egypt | خارج مصر</option></select>' +
-              (S.rate ? '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="font-size:.7rem">Rates by Exchange Rate API</a>' : '') + '</div>' +
             '<button type="button" class="gmb-submit" id="gmb-submit" data-a="submit" disabled>' + bi('Confirm booking', 'تأكيد الحجز') + '</button>' +
           '</div>' +
           '<p class="gmb-msg" id="gmb-msg" role="alert" aria-live="assertive"></p>' +
@@ -184,7 +203,7 @@
       var h = '';
       S.types.forEach(function (t) {
         h += '<button type="button" class="gmb-type" role="radio" aria-checked="' + (t.id === S.typeId) + '" data-a="type" data-id="' + esc(t.id) + '">' +
-          '<b>' + esc(t.title) + '</b><span>' + esc(t.durationMinutes) + ' min · ' + esc(t.durationMinutes) + ' دقيقة · ' + esc(priceText(t)) + '</span></button>';
+          '<b>' + pair(t.title) + '</b><span>' + pair(t.durationMinutes + ' دقيقة | ' + t.durationMinutes + ' min') + '</span><span>' + priceText(t) + '</span></button>';
       });
       document.getElementById('gmb-types').innerHTML = h;
       var t = typeById(S.typeId);
@@ -245,8 +264,8 @@
         btn.disabled = true; return;
       }
       el.className = 'gmb-sum';
-      el.innerHTML = '<span><strong>' + esc(t.title) + '</strong> · ' + esc(fmt(parseKey(S.dateKey), { weekday: 'long', day: 'numeric', month: 'long' })) +
-        ' · ' + esc(slot.label) + ' <span class="gmb-ar">(Cairo | القاهرة)</span></span>';
+      el.innerHTML = '<span><strong>' + pair(t.title) + '</strong> · ' + esc(fmt(parseKey(S.dateKey), { weekday: 'long', day: 'numeric', month: 'long' })) +
+        ' · ' + esc(slot.label) + ' (' + pair('القاهرة | Cairo') + ')</span>';
       btn.disabled = S.busy;
     }
 
@@ -302,8 +321,8 @@
       root.innerHTML = '<div class="gmb"><div class="gmb-done" role="status">' +
         '<div style="font-size:2.4rem">✅</div>' +
         '<h3>' + bi('You are booked!', 'تم الحجز بنجاح!') + '</h3>' +
-        '<p><strong>' + esc(t.title) + '</strong><br>' + esc(fmt(parseKey(dk), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) +
-        ' · ' + esc(slot ? slot.label : '') + ' <span class="gmb-ar">(Cairo | القاهرة)</span></p>' +
+        '<p><strong>' + pair(t.title) + '</strong><br>' + esc(fmt(parseKey(dk), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) +
+        ' · ' + esc(slot ? slot.label : '') + ' (' + pair('القاهرة | Cairo') + ')</p>' +
         '<p>' + bi('A calendar invite and confirmation were sent to', 'تم إرسال دعوة التقويم والتأكيد إلى') + ' <strong dir="ltr">' + esc(email) + '</strong></p>' +
         (link ? '<a class="gmb-link" href="' + esc(link) + '" target="_blank" rel="noopener">' + bi('Open Google Meet link', 'فتح رابط Google Meet') + '</a>' : '') +
         '</div></div>';
@@ -322,7 +341,8 @@
     }
     function load() {
       loading();
-      getJSON(api + '?action=getAll').then(function (res) {
+      Promise.all([getJSON(api + '?action=getAll'), detectCountry()]).then(function (all) {
+        var res = all[0];
         if (!res || !res.ok) throw new Error('bad response');
         applyData(res); build();
       }).catch(function () { failed(); });
@@ -345,9 +365,6 @@
       else if (a === 'next') { S.month++; if (S.month > 11) { S.month = 0; S.year++; } drawCal(); }
       else if (a === 'submit') submit();
       else if (a === 'retry') load();
-    });
-    root.addEventListener('change', function (e) {
-      if (e.target && e.target.id === 'gmb-country') { S.country = e.target.value; drawTypes(); }
     });
     root.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && e.target.closest('#gmb-form')) { e.preventDefault(); submit(); }
