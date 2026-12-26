@@ -40,7 +40,7 @@
       });
     }
     function bi(en, ar) {
-      return '<bdi class="gmb-ar" dir="rtl" lang="ar">' + esc(ar) + '</bdi> | <bdi dir="ltr" lang="en">' + esc(en) + '</bdi>';
+      return '<bdi dir="ltr" lang="en">' + esc(en) + '</bdi> | <bdi class="gmb-ar" dir="rtl" lang="ar">' + esc(ar) + '</bdi>';
     }
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     function key(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
@@ -73,7 +73,8 @@
     function pair(text) {
       var p = String(text).split('|');
       if (p.length !== 2) return esc(text);
-      return '<bdi dir="rtl" lang="ar">' + esc(p[0].trim()) + '</bdi> | <bdi dir="ltr" lang="en">' + esc(p[1].trim()) + '</bdi>';
+      var ar = /[\u0600-\u06FF]/.test(p[0]) ? 0 : 1;
+      return '<bdi dir="ltr" lang="en">' + esc(p[1 - ar].trim()) + '</bdi> | <bdi dir="rtl" lang="ar">' + esc(p[ar].trim()) + '</bdi>';
     }
     // Country from the visitor's IP; the device time zone is used only if both lookups fail
     function detectCountry() {
@@ -86,7 +87,14 @@
       return ask('https://api.country.is/')
         .catch(function () { return ask('https://get.geojs.io/v1/ip/country.json'); })
         .catch(function () { return localTz === 'Africa/Cairo' ? 'EG' : 'XX'; })
-        .then(function (c) { S.country = c === 'EG' ? 'EG' : 'XX'; });
+        .then(function (c) { S.country = c === 'EG' ? 'EG' : 'XX'; })
+        .then(function () {
+          if (S.country !== 'EG') return;
+          // Today's rate straight from the source, so Egypt prices never depend on the script alone
+          return getJSON('https://open.er-api.com/v6/latest/USD')
+            .then(function (r) { if (r && r.rates && r.rates.EGP) S.rate = r.rates.EGP; })
+            .catch(function () {});
+        });
     }
 
     function priceText(t) {
@@ -333,7 +341,7 @@
     function applyData(res) {
       S.types = res.meetingTypes || [];
       S.avail = res.availability || {};
-      S.today = res.rangeStart; S.last = res.rangeEnd; S.rate = res.egpRate || 0;
+      S.today = res.rangeStart; S.last = res.rangeEnd; S.rate = S.rate || res.egpRate || 0;
       if (!S.typeId || !typeById(S.typeId)) S.typeId = S.types.length ? S.types[0].id : '';
       if (!S.dateKey || !slotsFor(S.typeId, S.dateKey).length) S.dateKey = firstDate(S.typeId);
       var base = S.dateKey ? parseKey(S.dateKey) : parseKey(S.today);
