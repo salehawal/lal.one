@@ -203,7 +203,7 @@
       var h = '';
       S.types.forEach(function (t) {
         h += '<button type="button" class="gmb-type" role="radio" aria-checked="' + (t.id === S.typeId) + '" data-a="type" data-id="' + esc(t.id) + '">' +
-          '<b>' + pair(t.title) + '</b><span>' + pair(t.durationMinutes + ' دقيقة | ' + t.durationMinutes + ' min') + '</span><span>' + priceText(t) + '</span></button>';
+          '<b>' + pair(t.title) + '</b><span>' + esc(t.durationMinutes) + ' min' + '</span><span>' + priceText(t) + '</span></button>';
       });
       document.getElementById('gmb-types').innerHTML = h;
       var t = typeById(S.typeId);
