@@ -93,7 +93,14 @@
           // Today's rate straight from the source, so Egypt prices never depend on the script alone
           return getJSON('https://open.er-api.com/v6/latest/USD')
             .then(function (r) { if (r && r.rates && r.rates.EGP) S.rate = r.rates.EGP; })
-            .catch(function () {});
+            .catch(function () {})
+            .then(function () {
+              if (S.rate) return;
+              return getJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json')
+                .then(function (r) { if (r && r.usd && r.usd.egp) S.rate = r.usd.egp; })
+                .catch(function () {});
+            })
+            .then(function () { console.log('[booking] country: ' + S.country + ', USD to EGP: ' + S.rate); });
         });
     }
 
@@ -101,7 +108,7 @@
       var usd = S.country === 'EG' ? t.priceUsdEg : t.priceUsd;
       if (usd == null) return '';
       if (!usd) return pair('مجانًا | Free');
-      if (S.country === 'EG' && S.rate) { var egp = Math.round(usd * S.rate); return egp + ' EGP'; }
+      if (S.country === 'EG') return S.rate ? Math.round(usd * S.rate) + ' EGP' : ''; // never show $ in Egypt
       return usd + '$';
     }
 
@@ -341,7 +348,7 @@
     function applyData(res) {
       S.types = res.meetingTypes || [];
       S.avail = res.availability || {};
-      S.today = res.rangeStart; S.last = res.rangeEnd; S.rate = S.rate || res.egpRate || 0;
+      S.today = res.rangeStart; S.last = res.rangeEnd; S.rate = res.egpRate || S.rate || 0;
       if (!S.typeId || !typeById(S.typeId)) S.typeId = S.types.length ? S.types[0].id : '';
       if (!S.dateKey || !slotsFor(S.typeId, S.dateKey).length) S.dateKey = firstDate(S.typeId);
       var base = S.dateKey ? parseKey(S.dateKey) : parseKey(S.today);
