@@ -64,6 +64,7 @@
     function postJSON(url, body) {
       return fetch(url, {
         method: 'POST',
+        keepalive: true, // the booking still reaches the server if the visitor leaves the page
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids CORS preflight on Apps Script
         body: JSON.stringify(body)
       }).then(function (r) { return r.json(); });
@@ -306,8 +307,17 @@
 
       var p = trap ? Promise.resolve({ ok: true, meetLink: '' }) /* bots: pretend, send nothing */ :
         postJSON(api, { action: 'book', typeId: S.typeId, startISO: iso, name: name, email: email, phone: phone, website: trap, country: S.country });
+      var waitNote = document.createElement('p');
+      waitNote.setAttribute('role', 'status');
+      waitNote.style.cssText = 'font-size:.85rem;color:#475569;text-align:center;margin:.7rem 0 0';
+      waitNote.innerHTML = bi('Sending your booking. You can browse other pages; we will email you the confirmation.', 'جارٍ إرسال حجزك. يمكنك تصفح الصفحات الأخرى وسنرسل لك التأكيد بالبريد.');
+      btn.parentNode.insertBefore(waitNote, btn.nextSibling);
+      var slow = setTimeout(function () {
+        waitNote.innerHTML = bi('This is taking longer than usual. Check your email before booking again.', 'يستغرق الأمر وقتًا أطول من المعتاد. تحقق من بريدك قبل الحجز مرة أخرى.');
+      }, 30000);
+      function settled() { clearTimeout(slow); if (waitNote.parentNode) waitNote.parentNode.removeChild(waitNote); }
       p.then(function (res) {
-        S.busy = false;
+        S.busy = false; settled();
         if (res && res.ok) { done(t, dk, slot, email, res.meetLink); return; }
         btn.innerHTML = bi('Confirm booking', 'تأكيد الحجز');
         var err = (res && res.error) || '';
@@ -319,7 +329,7 @@
           drawSummary();
         }
       }).catch(function () {
-        S.busy = false; btn.innerHTML = bi('Confirm booking', 'تأكيد الحجز');
+        settled(); S.busy = false; btn.innerHTML = bi('Confirm booking', 'تأكيد الحجز');
         showMsg(bi('Network problem. Please try again.', 'مشكلة في الاتصال. يرجى المحاولة مرة أخرى.'));
         drawSummary();
       });
@@ -331,7 +341,7 @@
         '<h3>' + bi('You are booked!', 'تم الحجز بنجاح!') + '</h3>' +
         '<p><strong>' + pair(t.title) + '</strong><br>' + esc(fmt(parseKey(dk), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) +
         ' · ' + esc(slot ? slot.label : '') + ' (' + pair('القاهرة | Cairo') + ')</p>' +
-        '<p>' + bi('A calendar invite and confirmation were sent to', 'تم إرسال دعوة التقويم والتأكيد إلى') + ' <strong dir="ltr">' + esc(email) + '</strong></p>' +
+        '<p>' + bi('Your calendar invite is on its way, and the confirmation email follows in a few minutes, to', 'دعوة التقويم في الطريق، ويصلك بريد التأكيد خلال دقائق على') + ' <strong dir="ltr">' + esc(email) + '</strong></p>' +
         (link ? '<a class="gmb-link" href="' + esc(link) + '" target="_blank" rel="noopener">' + bi('Google Meet link', 'رابط Google Meet') + '</a>' : '') +
         '</div></div>';
       try { root.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
