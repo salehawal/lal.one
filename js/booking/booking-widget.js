@@ -113,6 +113,10 @@
         '.gmb-type b{display:block;font-size:.95rem;line-height:1.35}',
         '.gmb-type span{display:block;font-size:.78rem;color:#64748b;margin-top:.1rem}',
         '.gmb-type span.gmb-price{font-size:1.3rem;font-weight:800;color:#c62828;margin-top:.45rem}',
+        // price sits on the right of the card, level with the title and duration
+        '.gmb-type{display:grid;grid-template-columns:1fr auto;column-gap:.8rem;align-content:center;align-items:center}',
+        '.gmb-type b,.gmb-type span{grid-column:1}',
+        '.gmb-type span.gmb-price{grid-column:2;grid-row:1 / span 2;justify-self:end;text-align:right;margin:0;white-space:nowrap}',
         '.gmb-desc{margin:.2rem 0 1.1rem;font-size:.88rem;color:#475569}',
         '.gmb-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.4rem;margin-bottom:1.2rem}',
         '.gmb-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}',
