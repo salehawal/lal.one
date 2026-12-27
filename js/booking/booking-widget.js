@@ -307,31 +307,23 @@
 
       var p = trap ? Promise.resolve({ ok: true, meetLink: '' }) /* bots: pretend, send nothing */ :
         postJSON(api, { action: 'book', typeId: S.typeId, startISO: iso, name: name, email: email, phone: phone, website: trap, country: S.country });
-      var waitNote = document.createElement('p');
-      waitNote.setAttribute('role', 'status');
-      waitNote.style.cssText = 'font-size:.85rem;color:#475569;text-align:center;margin:.7rem 0 0';
-      waitNote.innerHTML = bi('Sending your booking. You can browse other pages; we will email you the confirmation.', 'جارٍ إرسال حجزك. يمكنك تصفح الصفحات الأخرى وسنرسل لك التأكيد بالبريد.');
-      btn.parentNode.insertBefore(waitNote, btn.nextSibling);
-      var slow = setTimeout(function () {
-        waitNote.innerHTML = bi('This is taking longer than usual. Check your email before booking again.', 'يستغرق الأمر وقتًا أطول من المعتاد. تحقق من بريدك قبل الحجز مرة أخرى.');
-      }, 30000);
-      function settled() { clearTimeout(slow); if (waitNote.parentNode) waitNote.parentNode.removeChild(waitNote); }
+      // Show the confirmation page at once; the request carries on in the background
+      done(t, dk, slot, email, '');
+      var title = root.querySelector('.gmb-done h3');
+      title.innerHTML = bi('Booking received', 'تم استلام حجزك');
+      function failed(message) {
+        root.querySelector('.gmb-done').innerHTML = '<h3>' + message + '</h3><a class="gmb-link" href="#book">' + bi('Back to booking', 'العودة للحجز') + '</a>';
+        root.querySelector('.gmb-done a').addEventListener('click', function () { setTimeout(function () { location.reload(); }, 0); });
+      }
       p.then(function (res) {
-        S.busy = false; settled();
+        S.busy = false;
         if (res && res.ok) { done(t, dk, slot, email, res.meetLink); return; }
-        btn.innerHTML = bi('Confirm booking', 'تأكيد الحجز');
-        var err = (res && res.error) || '';
-        if (/just booked|another/i.test(err)) {
-          showMsg(bi('That time was just taken. Please pick another.', 'تم حجز هذا الوقت للتو. يرجى اختيار وقت آخر.'));
-          S.slotISO = ''; refresh();
-        } else {
-          showMsg(bi('Could not complete the booking. Please try again.', 'تعذر إكمال الحجز. يرجى المحاولة مرة أخرى.'));
-          drawSummary();
-        }
+        failed(/just booked|another/i.test((res && res.error) || '') ?
+          bi('That time was just taken. Please pick another.', 'تم حجز هذا الوقت للتو. يرجى اختيار وقت آخر.') :
+          bi('Could not complete the booking. Please try again.', 'تعذر إكمال الحجز. يرجى المحاولة مرة أخرى.'));
       }).catch(function () {
-        settled(); S.busy = false; btn.innerHTML = bi('Confirm booking', 'تأكيد الحجز');
-        showMsg(bi('Network problem. Please try again.', 'مشكلة في الاتصال. يرجى المحاولة مرة أخرى.'));
-        drawSummary();
+        S.busy = false;
+        failed(bi('Connection problem. Check your email before booking again.', 'مشكلة في الاتصال. تحقق من بريدك قبل الحجز مرة أخرى.'));
       });
     }
 
