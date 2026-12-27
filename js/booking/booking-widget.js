@@ -112,7 +112,7 @@
         '.gmb-type[aria-checked="true"]{border-color:#2563eb;background:#eef2ff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}',
         '.gmb-type b{display:block;font-size:.95rem;line-height:1.35}',
         '.gmb-type span{display:block;font-size:.78rem;color:#64748b;margin-top:.1rem}',
-        '.gmb-type span.gmb-price{font-size:1.3rem;font-weight:800;color:#2563eb;margin-top:.45rem}',
+        '.gmb-type span.gmb-price{font-size:1.3rem;font-weight:800;color:#c62828;margin-top:.45rem}',
         '.gmb-desc{margin:.2rem 0 1.1rem;font-size:.88rem;color:#475569}',
         '.gmb-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.4rem;margin-bottom:1.2rem}',
         '.gmb-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}',
